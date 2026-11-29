@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-11-28T14:01:02.890029+00:00",
-  "product_count": 50,
+  "checked_at": "2026-11-29T08:01:04.169866+00:00",
+  "product_count": 49,
   "products": {
     "FDE14TA/A": {
       "sku": "FDE14TA/A",
@@ -63,13 +63,6 @@
       "title": "含 Touch ID 的 MacBook Neo Apple A18 Pro 晶片 - 銀色 (整修品)",
       "price": 22790,
       "url": "https://www.apple.com/tw/shop/product/fhfc4ta/a/%E5%90%AB-Touch-ID-%E7%9A%84-MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "mac"
-    },
-    "FHFE4TA/A": {
-      "sku": "FHFE4TA/A",
-      "title": "含 Touch ID 的 MacBook Neo Apple A18 Pro 晶片 - 青橘黃色 (整修品)",
-      "price": 22790,
-      "url": "https://www.apple.com/tw/shop/product/fhfe4ta/a/%E5%90%AB-Touch-ID-%E7%9A%84-MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%9D%92%E6%A9%98%E9%BB%83%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "FHFF4TA/A": {
