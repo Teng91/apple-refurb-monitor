@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-02T07:01:05.130335+00:00",
-  "product_count": 54,
+  "checked_at": "2026-12-02T08:01:44.715235+00:00",
+  "product_count": 53,
   "products": {
     "FDE54TA/A": {
       "sku": "FDE54TA/A",
@@ -8,13 +8,6 @@
       "price": 52200,
       "url": "https://www.apple.com/tw/shop/product/fde54ta/a/14-%E5%90%8B-MacBook-Pro-Apple-M5-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-10-%E6%A0%B8%E5%BF%83-GPU-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
-    },
-    "FDEY4TA/A": {
-      "sku": "FDEY4TA/A",
-      "title": "HomePod (第 2 代) - 白色 (整修品)",
-      "price": 9400,
-      "url": "https://www.apple.com/tw/shop/product/fdey4ta/a/HomePod-%E7%AC%AC-2-%E4%BB%A3-%E7%99%BD%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "homepod"
     },
     "FDH74TA/A": {
       "sku": "FDH74TA/A",
