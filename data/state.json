@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-01T08:01:06.310121+00:00",
-  "product_count": 53,
+  "checked_at": "2026-12-02T03:01:11.574846+00:00",
+  "product_count": 57,
   "products": {
     "FDE14TA/A": {
       "sku": "FDE14TA/A",
@@ -23,6 +23,13 @@
       "url": "https://www.apple.com/tw/shop/product/fdey4ta/a/HomePod-%E7%AC%AC-2-%E4%BB%A3-%E7%99%BD%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "homepod"
     },
+    "FDH74TA/A": {
+      "sku": "FDH74TA/A",
+      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 8 核心 GPU - 銀色 (整修品)",
+      "price": 36300,
+      "url": "https://www.apple.com/tw/shop/product/fdh74ta/a",
+      "category": "mac"
+    },
     "FDH84TA/A": {
       "sku": "FDH84TA/A",
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
@@ -30,11 +37,25 @@
       "url": "https://www.apple.com/tw/shop/product/fdh84ta/a",
       "category": "mac"
     },
+    "FDHA4TA/A": {
+      "sku": "FDHA4TA/A",
+      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 8 核心 GPU - 星光色 (整修品)",
+      "price": 36300,
+      "url": "https://www.apple.com/tw/shop/product/fdha4ta/a",
+      "category": "mac"
+    },
     "FDHC4TA/A": {
       "sku": "FDHC4TA/A",
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 星光色 (整修品)",
       "price": 45400,
       "url": "https://www.apple.com/tw/shop/product/fdhc4ta/a",
+      "category": "mac"
+    },
+    "FDHE4TA/A": {
+      "sku": "FDHE4TA/A",
+      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 8 核心 GPU - 午夜色 (整修品)",
+      "price": 36300,
+      "url": "https://www.apple.com/tw/shop/product/fdhe4ta/a",
       "category": "mac"
     },
     "FDHG4TA/A": {
@@ -315,6 +336,13 @@
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 星光色 (整修品)",
       "price": 45400,
       "url": "https://www.apple.com/tw/shop/product/g1l31ta/a",
+      "category": "mac"
+    },
+    "G1L61TA/A": {
+      "sku": "G1L61TA/A",
+      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 午夜色 (整修品)",
+      "price": 45400,
+      "url": "https://www.apple.com/tw/shop/product/g1l61ta/a",
       "category": "mac"
     },
     "G1LS0TA/A": {
