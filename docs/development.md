@@ -15,27 +15,30 @@ flowchart LR
 ```
 
 1. Apps Script 每小時呼叫 GitHub 的 `workflow_dispatch`，啟動 `monitor.yml`。
-2. `apple_refurb_monitor.py` 讀取 Apple 各分類頁面裡的商品資料（`REFURB_GRID_BOOTSTRAP`），套用篩選條件。
+2. `apple_refurb_monitor.py` 先讀整修品首頁找出所有分類（再加上上次快照裡出現過的分類），然後讀取各分類頁面裡的商品資料（`REFURB_GRID_BOOTSTRAP`）。全部商品都追蹤，沒有篩選。
 3. 和上一次存下來的 `data/state.json` 比對：有變化才傳 Telegram，並由 GitHub Actions 機器人把新的快照 commit 回 repository；沒變化就什麼都不做。
 4. 每天台北時間 00:00 左右，Apps Script 另外觸發一次「健康檢查」：一樣完整檢查一次商品，成功後多傳一則 Health 通知。健康檢查那一次有變化一樣會通知。
 
 不用 GitHub 原生的 `schedule`：它常常延遲好幾個小時、尖峰時段甚至會整次跳過；Apps Script 的觸發器準時得多（誤差約 15 分鐘內，但不保證固定在哪一分鐘）。兩種同時用會重複觸發。
 
-## 單一分類出問題時
+## Apple 網站出問題時
 
-一個分類出錯不會讓整次檢查失敗，其他分類照常檢查、照常通知：
+Apple 那邊的任何問題都不會讓執行失敗，其他分類照常檢查、照常通知：
 
 | 狀況 | 怎麼處理 |
 |---|---|
-| Apple 拿掉了這個分類的頁面（404） | 當作 0 項。上次還有商品的話，會先隔 20 秒重新讀取最多兩次，確定不是暫時異常 |
+| 整修品首頁讀不到，或找不到分類連結 | 改用預設分類（`mac,ipad,homepod,appletv,accessories`）加上上次快照裡的分類 |
+| 首頁暫時少了某個分類的連結 | 上次快照裡有商品的分類一定會再檢查，不會誤報下架 |
+| Apple 拿掉了這個分類的頁面（404） | 當作 0 項，不算問題，裡面的商品通知一次「已下架」，之後不再檢查。上次還有商品的話，會先隔 20 秒重新讀取最多兩次，確定不是暫時異常 |
 | 讀取失敗（網路逾時、Apple 改了頁面結構等） | 沿用上次的商品，不會誤報下架或上架。網路錯誤會先重試 3 次 |
 | 少數商品資料格式不符（例如缺價格） | 只略過那幾個商品；整頁的商品都無法解析才當作讀取失敗 |
-| 同一個商品出現在兩個分類（例如 homepod 和 accessories） | 用 SKU 判斷是同一項，只通知一次；記在 `APPLE_CATEGORIES` 裡排比較前面的分類。某個分類讀取失敗時，這次有讀到的價格優先於上次的資料 |
+| 同一個商品出現在兩個分類（例如 homepod 和 accessories） | 用 SKU 判斷是同一項，只通知一次；記在首頁上排比較前面的分類。某個分類讀取失敗時，這次有讀到的價格優先於上次的資料 |
 | 頁面正常但突然變成 0 項（上次還有商品） | 隔 20 秒重新讀取最多兩次，還是 0 項才當作真的賣完 |
+| 所有分類都讀不到商品（整個網站掛掉、全部 404 或全部 0 項） | 視為 Apple 暫時異常：沿用上次的快照、不通知變化，不會把全部商品誤報成下架 |
 
-這些狀況不會每小時傳 Telegram：GitHub Actions 的執行仍是綠色 ✅，但會有黃色警告；午夜那次檢查時問題還在的話，Health 通知裡會用 ⚠️ 列出來。所有分類都讀不到時才會停下來報錯（「執行失敗」通知），不會把全部商品誤報成下架。
+這些狀況不會每小時傳 Telegram：GitHub Actions 的執行仍是綠色 ✅，但會有黃色警告；午夜那次檢查時問題還在的話，Health 通知裡會用 ⚠️ 列出來。
 
-第一次建立基準資料時有分類讀取失敗，這次會直接報錯、不建立基準，下次執行再試；否則下一次會把那個分類的商品全部誤報為新上架。
+第一次建立基準資料時有分類讀取失敗，這次不建立基準（同樣不報錯，只記警告），下次執行再試；否則下一次會把那個分類的商品全部誤報為新上架。
 
 ## 通知與快照的順序
 
@@ -57,8 +60,8 @@ flowchart LR
 
 | 檔案 | 說明 |
 |---|---|
-| `apple_refurb_monitor.py` | 讀取商品、篩選、比對、組 Telegram 訊息（只用 Python 標準函式庫）。`run()` 是主流程，通知函式和分類讀取函式都由參數傳入，測試不需要真的連網 |
-| `tests/test_monitor.py` | 單元測試：解析、篩選、比對、訊息分段、空分類重新讀取、單一分類出錯不中斷、快照讀寫、Telegram 重試與錯誤原因、Health 與錯誤通知 |
+| `apple_refurb_monitor.py` | 找出分類、讀取商品、比對、組 Telegram 訊息（只用 Python 標準函式庫）。`run()` 是主流程，通知函式和分類讀取函式都由參數傳入，測試不需要真的連網 |
+| `tests/test_monitor.py` | 單元測試：解析、找分類、比對、訊息分段、空分類重新讀取、單一分類出錯不中斷、快照讀寫、Telegram 重試與錯誤原因、Health 與錯誤通知 |
 | `data/state.json` | 最新的商品快照；有變化時由 GitHub Actions 機器人 commit。`checked_at` 是最後一次有變化的時間 |
 | `.github/workflows/monitor.yml` | GitHub Actions：執行檢查、把快照 commit 回來；`health_check` 參數決定要不要傳 Health 通知 |
 | `.github/workflows/test.yml` | GitHub Actions：推上 `.py` 檔或開 PR 時自動跑單元測試 |
@@ -93,7 +96,6 @@ Remove-Item Env:DRY_RUN, Env:HEALTH_CHECK                    # PowerShell 的環
 | 環境變數 | 預設 | 說明 |
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` | （無） | Telegram 傳送用；`DRY_RUN` 時不需要 |
-| `APPLE_CATEGORIES`、`INCLUDE_KEYWORDS`、`EXCLUDE_KEYWORDS`、`MAX_PRICE_TWD` | 見[篩選條件](../README.md#篩選條件) | 篩選條件 |
 | `STATE_FILE` | `data/state.json` | 快照檔位置 |
 | `NOTIFY_ON_FIRST_RUN` | `true` | 第一次建立基準時要不要傳「已啟動」通知 |
 | `HEALTH_CHECK` | `false` | 檢查成功後多傳一則 Health 通知 |

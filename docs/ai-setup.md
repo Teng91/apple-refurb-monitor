@@ -8,7 +8,7 @@
 | 建 Telegram Bot、傳訊息給 Bot | 👤 你 | BotFather 只能在 Telegram 裡對話，沒有 API |
 | 查 Chat ID | 🤖 AI | 呼叫 Telegram `getUpdates` |
 | Fork、啟用 Actions、刪 `state.json` | 🤖 AI | `gh`、`git` |
-| 設 Secrets、Variables | 🤖 AI | `gh secret set`、`gh variable set` |
+| 設 Secrets | 🤖 AI | `gh secret set` |
 | 第一次執行、確認結果 | 🤖 AI | `gh workflow run`、`gh run watch` |
 | 改 `Code.gs` 的 repository 名稱 | 🤖 AI | 改好、commit，給你可以直接貼上的內容 |
 | 建 fine-grained token | 👤 你 | GitHub 沒有建立這種 token 的 API |
@@ -78,18 +78,11 @@ git commit -m "chore: remove upstream product snapshot"
 git push origin main
 ```
 
-**6. 🤖 設定 Secrets 和篩選條件**
+**6. 🤖 設定 Secrets**
 
 ```bash
 gh secret set TELEGRAM_BOT_TOKEN < ~/tg_token.txt
 gh secret set TELEGRAM_CHAT_ID --body "<第 2 步的 Chat ID>"
-```
-
-先問使用者要追蹤什麼，再照[篩選條件](../README.md#篩選條件)設定，例如：
-
-```bash
-gh variable set APPLE_CATEGORIES --body "mac,ipad"
-gh variable set MAX_PRICE_TWD --body "60000"
 ```
 
 **7. 🤖 第一次執行**

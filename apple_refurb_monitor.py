@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -18,8 +19,13 @@ from urllib.request import Request, urlopen
 
 
 BASE_URL = "https://www.apple.com"
-# Apple Taiwan removed its refurbished AirPods page (404) in November 2026.
+REFURB_PATH = "/tw/shop/refurbished"
+# Categories are read from the refurbished landing page every run, so new ones are picked up
+# and removed ones drop out. These are only used when the landing page cannot be read.
 DEFAULT_CATEGORIES = ("mac", "ipad", "homepod", "appletv", "accessories")
+# Links on the landing page that are not product categories
+NON_CATEGORY_PAGES = frozenset({"about"})
+CATEGORY_LINK = re.compile(r'href="' + REFURB_PATH + r'/([a-z0-9-]+)"')
 BOOTSTRAP_MARKER = "window.REFURB_GRID_BOOTSTRAP = "
 USER_AGENT = "AppleRefurbMonitor/1.0"
 # Taiwan has no daylight saving time: a fixed UTC+8 avoids needing the tzdata package on Windows
@@ -36,6 +42,7 @@ Products = dict[str, Product]
 Notifier = Callable[[str], None]
 CategoryFetcher = Callable[[str], "Products | None"]
 Logger = Callable[[str], None]
+CategoryDiscoverer = Callable[[], "tuple[str, ...]"]
 
 
 # --------------------------------------------------------------------------- settings
@@ -43,48 +50,6 @@ Logger = Callable[[str], None]
 
 def env_flag(name: str, default: str = "false") -> bool:
     return os.getenv(name, default).strip().lower() in {"1", "true", "yes"}
-
-
-def env_csv(name: str, default: str = "") -> tuple[str, ...]:
-    # An unset GitHub variable arrives as an empty string: fall back to the default then too
-    raw = os.getenv(name, "").strip() or default
-    return tuple(x.strip() for x in raw.split(",") if x.strip())
-
-
-def parse_max_price(raw: str) -> int | None:
-    """MAX_PRICE_TWD as an integer; thousands separators such as 60,000 are allowed."""
-    cleaned = raw.strip().replace(",", "").replace("，", "").replace(" ", "")
-    if not cleaned:
-        return None
-    if not cleaned.isdigit():
-        raise ValueError(f"MAX_PRICE_TWD 必須是整數（例如 60000），目前是「{raw.strip()}」")
-    return int(cleaned)
-
-
-@dataclass(frozen=True)
-class Filters:
-    include_keywords: tuple[str, ...] = ()
-    exclude_keywords: tuple[str, ...] = ()
-    max_price: int | None = None
-
-    @classmethod
-    def from_env(cls) -> "Filters":
-        return cls(
-            include_keywords=tuple(x.casefold() for x in env_csv("INCLUDE_KEYWORDS")),
-            exclude_keywords=tuple(x.casefold() for x in env_csv("EXCLUDE_KEYWORDS")),
-            max_price=parse_max_price(os.getenv("MAX_PRICE_TWD", "")),
-        )
-
-    def matches(self, product: Product) -> bool:
-        text = f"{product['title']} {product['sku']}".casefold()
-        if self.include_keywords and not any(word in text for word in self.include_keywords):
-            return False
-        if self.exclude_keywords and any(word in text for word in self.exclude_keywords):
-            return False
-        return self.max_price is None or int(product["price"]) <= self.max_price
-
-    def apply(self, products: Products) -> Products:
-        return {sku: p for sku, p in products.items() if self.matches(p)}
 
 
 @dataclass(frozen=True)
@@ -99,8 +64,6 @@ class TelegramConfig:
 
 @dataclass(frozen=True)
 class Settings:
-    categories: tuple[str, ...] = DEFAULT_CATEGORIES
-    filters: Filters = field(default_factory=Filters)
     telegram: TelegramConfig = field(default_factory=TelegramConfig)
     state_file: Path = Path("data/state.json")
     notify_first_run: bool = True
@@ -111,8 +74,6 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(
-            categories=env_csv("APPLE_CATEGORIES", ",".join(DEFAULT_CATEGORIES)),
-            filters=Filters.from_env(),
             telegram=TelegramConfig.from_env(),
             state_file=Path(os.getenv("STATE_FILE", "data/state.json")),
             notify_first_run=env_flag("NOTIFY_ON_FIRST_RUN", "true"),
@@ -198,10 +159,45 @@ def parse_products(page: str, category: str, log: Logger = print) -> Products:
     return products
 
 
+def parse_categories(page: str) -> tuple[str, ...]:
+    """Category slugs linked from the refurbished landing page, in page order."""
+    found = CATEGORY_LINK.findall(page)
+    return tuple(dict.fromkeys(slug for slug in found if slug not in NON_CATEGORY_PAGES))
+
+
+def discover_categories() -> tuple[str, ...]:
+    return parse_categories(fetch(BASE_URL + REFURB_PATH))
+
+
+def categories_to_check(
+    previous: Products | None, discover: CategoryDiscoverer, log: Logger = print
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Every category on the landing page, plus the ones that still had products last run.
+
+    The previous run's categories are always re-checked, so a link briefly missing from the
+    landing page never reports its products as removed; a category Apple really removed answers
+    404, its products are reported as removed once, and it is no longer checked after that.
+    """
+    problems: list[str] = []
+    try:
+        discovered = discover()
+    except Exception as exc:
+        discovered = ()
+        problems.append(f"讀不到整修品首頁，改用預設分類（{str(exc)[:200]}）")
+    else:
+        if not discovered:
+            problems.append("整修品首頁找不到任何分類連結，Apple 頁面結構可能已變更，改用預設分類")
+    known = discovered or DEFAULT_CATEGORIES
+    from_previous = (p.get("category") for p in (previous or {}).values())
+    categories = tuple(dict.fromkeys([*known, *(c for c in from_previous if isinstance(c, str) and c)]))
+    log(f"檢查分類：{', '.join(categories)}")
+    return categories, tuple(problems)
+
+
 def fetch_category(category: str, log: Logger = print) -> Products | None:
     """Products of one category page, or None when Apple has no page for it (404)."""
     try:
-        page = fetch(f"{BASE_URL}/tw/shop/refurbished/{category}")
+        page = fetch(f"{BASE_URL}{REFURB_PATH}/{category}")
     except PageNotFound:
         return None
     return parse_products(page, category, log)
@@ -221,12 +217,14 @@ def collect(
     fetcher: CategoryFetcher | None = None,
     log: Logger = print,
 ) -> CollectResult:
-    """Read every category; one broken category never fails the whole run.
+    """Read every category; problems on Apple's side never fail the run.
 
     - Apple removed the page (404): the category counts as empty, e.g. AirPods in November 2026.
     - Any other error (network, page format): its products from the previous run are kept,
       so nothing is reported as removed or added because of it.
-    The run only fails when not a single category could be read.
+    - Not a single product found anywhere: almost certainly an Apple outage, not a sell-out,
+      so the previous run's products are kept as they are.
+    Problems are returned for the daily Health notice instead of being raised.
     """
     fetch_one = fetcher or (lambda category: fetch_category(category, log))
     previous = previous or {}
@@ -234,7 +232,6 @@ def collect(
     kept: Products = {}  # previous run's products of categories that could not be read
     problems: list[str] = []
     failed: list[str] = []
-    read_any = False
     for category in categories:
         old_products = {sku: p for sku, p in previous.items() if p.get("category") == category}
         try:
@@ -252,22 +249,19 @@ def collect(
             kept.update(old_products)
             continue
         if category_products is None:
-            problems.append(f"{category}：Apple 沒有這個分類的頁面（404），當作 0 項")
+            log(f"{category}: Apple 沒有這個分類的頁面（404），當作 0 項")
             continue
-        read_any = True
         log(f"{category}: {len(category_products)} 項")
         # Apple lists some products in two categories (e.g. a HomePod accessory under both
         # homepod and accessories). Keyed by SKU it is still one product, notified once; its
-        # stored category is the first one read, so APPLE_CATEGORIES order decides it.
+        # stored category is the first one read, so the landing page's order decides it.
         for sku, product in category_products.items():
             fresh.setdefault(sku, product)
-    if not read_any:
-        raise ValueError("所有分類都讀取失敗，為避免誤報已停止：\n" + "\n".join(problems))
+    if not fresh and previous:
+        problems.append("所有分類都讀不到商品，可能是 Apple 網站暫時異常，這次沿用上次的資料、不通知變化")
+        return CollectResult(dict(previous), tuple(problems), tuple(categories))
     # What was read this run always wins over what was kept from the previous run
-    all_products = {**kept, **fresh}
-    if not all_products:
-        raise ValueError("所有分類均解析不到商品，為避免誤報已停止")
-    return CollectResult(all_products, tuple(problems), tuple(failed))
+    return CollectResult({**kept, **fresh}, tuple(problems), tuple(failed))
 
 
 # --------------------------------------------------------------------------- state
@@ -439,7 +433,12 @@ def report_failure(message: str, notify: Notifier) -> int:
     return 1
 
 
-def run(settings: Settings, notify: Notifier, fetcher: CategoryFetcher | None = None) -> int:
+def run(
+    settings: Settings,
+    notify: Notifier,
+    fetcher: CategoryFetcher | None = None,
+    discover: CategoryDiscoverer = discover_categories,
+) -> int:
     def persist(products: Products) -> None:
         if settings.dry_run:
             print(f"[DRY RUN] 不寫入 {settings.state_file}")
@@ -447,20 +446,15 @@ def run(settings: Settings, notify: Notifier, fetcher: CategoryFetcher | None = 
             save_state(settings.state_file, products)
 
     previous = load_state(settings.state_file)
-    result = collect(settings.categories, previous, fetcher)
-    for problem in result.problems:
-        # GitHub Actions shows ::warning:: lines as yellow annotations on a green run
-        print(f"::warning::{problem}")
-    current = settings.filters.apply(result.products)
+    categories, discovery_problems = categories_to_check(previous, discover)
+    result = collect(categories, previous, fetcher)
+    problems = [*discovery_problems, *result.problems]
+    current = result.products
 
-    if previous is None:
-        if result.failed:
-            # A baseline without these categories would report all their products as new next time
-            raise RuntimeError(
-                "第一次建立基準資料時有分類讀取失敗，這次先不建立，下次執行會再試：\n"
-                + "\n".join(result.problems)
-                + f"\n一直失敗的話，可以先把 {'、'.join(result.failed)} 從 APPLE_CATEGORIES 拿掉，讓其他分類開始監控。"
-            )
+    if previous is None and (result.failed or not current):
+        # A baseline without these categories would report all their products as new next time
+        problems.append("第一次建立基準資料時有分類讀取失敗或讀不到商品，這次先不建立，下次執行會再試")
+    elif previous is None:
         persist(current)
         print(f"建立基準資料，共 {len(current)} 項")
         if settings.notify_first_run:
@@ -477,30 +471,25 @@ def run(settings: Settings, notify: Notifier, fetcher: CategoryFetcher | None = 
         else:
             print(f"沒有變化，目前追蹤 {len(current)} 項商品")
 
+    for problem in problems:
+        # GitHub Actions shows ::warning:: lines as yellow annotations on a green run
+        print(f"::warning::{problem}")
     if settings.health_check:
         # Daily health notice (Apps Script dispatches it around midnight Taipei time).
-        # Sent only after a successful store check, so it proves the whole chain still works.
-        # Category problems that did not fail the run are listed here once a day.
-        notify(health_message(datetime.now(timezone.utc), len(current), result.problems))
+        # It proves the whole chain still works; problems on Apple's side, which never fail
+        # the run, are listed here once a day instead of in an error message every hour.
+        notify(health_message(datetime.now(timezone.utc), len(current), problems))
         print("已傳送 Health 通知")
     return 0
-
-
-def notifier_from_env() -> Notifier:
-    """A notifier that needs only the Telegram secrets, for when the other settings are unusable."""
-    return make_notifier(TelegramConfig.from_env(), env_flag("DRY_RUN"))
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["--report-failure"]:
         # Used by the workflow when a later step (pushing the snapshot) fails
-        return report_failure(" ".join(argv[1:]) or "未知錯誤", notifier_from_env())
-    try:
-        settings = Settings.from_env()
-    except ValueError as exc:
-        # A mistyped GitHub variable would otherwise fail every run without telling anyone
-        return report_failure(f"設定錯誤：{exc}", notifier_from_env())
+        notify = make_notifier(TelegramConfig.from_env(), env_flag("DRY_RUN"))
+        return report_failure(" ".join(argv[1:]) or "未知錯誤", notify)
+    settings = Settings.from_env()
     notify = make_notifier(settings.telegram, settings.dry_run)
     try:
         return run(settings, notify)

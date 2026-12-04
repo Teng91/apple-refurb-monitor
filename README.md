@@ -1,6 +1,6 @@
 # Apple 台灣整修品 Telegram 監控器
 
-每小時檢查一次 [Apple 台灣官方整修品商店](https://www.apple.com/tw/shop/refurbished)，有新上架、下架、降價或漲價就傳 Telegram 通知你；每天午夜另外傳一則健康通知，讓你知道它還在運作。
+每小時檢查一次 [Apple 台灣官方整修品商店](https://www.apple.com/tw/shop/refurbished)的全部商品，有新上架、下架、降價或漲價就傳 Telegram 通知你；每天午夜另外傳一則健康通知，讓你知道它還在運作。
 
 不需要伺服器、全部免費：Google Apps Script 負責排程，GitHub Actions 負責檢查，Telegram Bot 負責通知。
 
@@ -11,8 +11,8 @@
 | 通知 | 什麼時候 |
 |---|---|
 | 🍎 整修品更新 | 有新上架、下架、降價或漲價時，同一次的變化彙總在一起；變化很多時會分成幾則，後面的標題有「（續）」 |
-| 💚 Health | 每天台北時間 00:00 左右，附上目前追蹤幾項商品；有分類讀取異常會用 ⚠️ 列出來 |
-| ⚠️ 執行失敗 | 所有分類都讀不到、GitHub Variables 填錯（訊息會寫是哪個設定）、`data/state.json` 損壞、第一次建立基準資料時有分類讀取失敗，或通知已傳出但快照沒能存回 repository 時 |
+| 💚 Health | 每天台北時間 00:00 左右，附上目前追蹤幾項商品；Apple 網站有讀取異常會用 ⚠️ 列出來 |
+| ⚠️ 執行失敗 | 只有我們這邊的問題才會報錯：`data/state.json` 損壞、Telegram 傳不出去，或通知已傳出但快照沒能存回 repository。Apple 網站讀不到、分類被拿掉都**不會**報錯 |
 | ✅ 已啟動 | 第一次執行、建立基準資料時 |
 
 **哪天午夜沒收到 Health 通知，就代表有地方壞了**，見[疑難排解](#疑難排解)。
@@ -46,8 +46,7 @@
 1. 按右上角 **Fork**，再到你 fork 的 **Actions** 頁面按啟用（fork 預設停用 Actions）。fork 一定是公開的；想要私人 repository，改用 [github.com/new/import](https://github.com/new/import) 匯入並選 **Private**（會用到 Actions 免費分鐘數，每月約 750 分鐘，免費額度 2,000）。
 2. **刪掉 `data/state.json`**（網頁上點開檔案 → 🗑️ → Commit）。那是原作者的商品快照，留著會收到一堆無關的變化通知。
 3. **Settings → Secrets and variables → Actions → Secrets**，新增 `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID`。
-4. （選用）在同一頁的 **Variables** 設定[篩選條件](#篩選條件)。
-5. **Actions → Apple Refurbished Monitor → Run workflow** 手動執行一次，應該會收到「✅ 已啟動」。勾選 `health_check` 再跑一次，可以看 Health 通知的樣子。
+4. **Actions → Apple Refurbished Monitor → Run workflow** 手動執行一次，應該會收到「✅ 已啟動」。勾選 `health_check` 再跑一次，可以看 Health 通知的樣子。
 
 > **之後不要按「Sync fork」**：會把原作者的 `data/state.json` 帶回來。要更新程式，手動複製 `apple_refurb_monitor.py`（和有改到的 `.github/workflows/`、`Code.gs`）就好。不小心同步了，就再刪一次 `data/state.json` 並手動執行一次。
 
@@ -73,18 +72,9 @@
 
 </details>
 
-## 篩選條件
+## 追蹤哪些商品
 
-在 GitHub 的 **Settings → Secrets and variables → Actions → Variables** 加入任意變數：
-
-| Variable | 範例 | 說明 |
-|---|---|---|
-| `APPLE_CATEGORIES` | `mac,ipad` | 要追蹤的分類，預設全部：`mac,ipad,homepod,appletv,accessories` |
-| `INCLUDE_KEYWORDS` | `MacBook Pro,M5` | 名稱或 SKU 至少包含其中一項 |
-| `EXCLUDE_KEYWORDS` | `Studio Display` | 排除包含任一關鍵字的商品 |
-| `MAX_PRICE_TWD` | `60000` | 只追蹤不超過這個價格的商品（整數，可加千分位逗號） |
-
-多個關鍵字用半形逗號分隔，不分大小寫。改了篩選條件後，新被排除的商品會被當成「下架」、新納入的商品會被當成「新上架」通知；不想收到的話，先刪 `data/state.json` 再手動執行一次。
+整修品商店的**全部商品**都會追蹤，沒有篩選。每次執行會先讀[整修品首頁](https://www.apple.com/tw/shop/refurbished)找出所有分類，所以 Apple 新增分類會自動加入，拿掉的分類會自動不再檢查（裡面的商品會通知一次「已下架」）。
 
 ## 疑難排解
 
@@ -96,17 +86,15 @@
 
 想馬上測整條流程，在 Apps Script 執行 `triggerDailyHealthCheck` 即可。
 
-**一次收到很多「下架」或「新上架」**：多半是剛改了篩選條件，見上面。
-
 **同樣的變化通知收到兩次**：上一次執行在傳到一半時失敗（會另外收到「執行失敗」），下一次會把整批變化重傳一次。寧可重複也不會漏掉。
 
 **「執行失敗」說快照沒能 push 回 repository**：通知已經傳出去，但 `data/state.json` 沒存回去，修好之前每小時都可能重複收到同樣的變化。點訊息裡的連結看 log，常見原因是有人手動改了 `data/state.json` 造成衝突，或 repository 的 Actions 沒有寫入權限（**Settings → Actions → General → Workflow permissions**）。
 
 **Health 通知出現「讀取失敗，沿用上次的 N 項商品」**：偶爾一次是暫時的網路問題；連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
 
-**第一次執行就收到「第一次建立基準資料時有分類讀取失敗」**：通常是暫時的網路問題，下一小時會自動再試。一直出現的話，照訊息把那個分類從 `APPLE_CATEGORIES` 拿掉，其他分類就會開始監控。
+**Health 通知出現「所有分類都讀不到商品」或「讀不到整修品首頁」**：Apple 網站暫時異常，這段時間會沿用上次的資料、不會誤報下架，網站恢復後自動回到正常。連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
 
-**Health 通知出現「Apple 沒有這個分類的頁面（404）」**：Apple 拿掉了這個分類，可以從 `APPLE_CATEGORIES` 拿掉它。
+**手動執行後一直沒收到「✅ 已啟動」，Health 通知寫「這次先不建立」**：第一次建立基準資料時有分類讀不到，下一小時會自動再試。
 
 ---
 

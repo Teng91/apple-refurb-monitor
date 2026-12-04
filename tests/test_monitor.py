@@ -12,7 +12,6 @@ from apple_refurb_monitor import (
     BOOTSTRAP_MARKER,
     DEFAULT_CATEGORIES,
     Change,
-    Filters,
     PageNotFound,
     Settings,
     TelegramConfig,
@@ -22,8 +21,9 @@ from apple_refurb_monitor import (
     fetch,
     health_message,
     load_state,
+    categories_to_check,
     main,
-    parse_max_price,
+    parse_categories,
     parse_products,
     run,
     save_state,
@@ -101,34 +101,34 @@ class ParseTests(unittest.TestCase):
             parse_products(page_with([{"partNumber": "X", "price": {"currentPrice": {"raw_amount": "n/a"}}}]), "mac")
 
 
-class FilterTests(unittest.TestCase):
-    def test_include_and_exclude_keywords_and_price(self):
-        filters = Filters(("macbook",), ("air",), 50000)
-        self.assertTrue(filters.matches({"title": "MacBook Pro", "sku": "X", "price": 40000}))
-        self.assertFalse(filters.matches({"title": "MacBook Air", "sku": "Y", "price": 40000}))
-        self.assertFalse(filters.matches({"title": "MacBook Pro", "sku": "Z", "price": 60000}))
+class CategoryTests(unittest.TestCase):
+    landing = (
+        '<a href="/tw/shop/refurbished/mac">Mac</a><a href="/tw/shop/refurbished/ipad">iPad</a>'
+        '<a href="/tw/shop/refurbished/mac">Mac</a><a href="/tw/shop/refurbished/about">關於</a>'
+        '<a href="/tw/shop/refurbished/vision-pro">Vision Pro</a><a href="/tw/shop/bag">購物袋</a>'
+    )
 
-    def test_keywords_also_match_sku(self):
-        self.assertTrue(Filters(include_keywords=("fde14",)).matches({"title": "Mac", "sku": "FDE14TA/A", "price": 1}))
-        self.assertFalse(Filters(exclude_keywords=("fde14",)).matches({"title": "Mac", "sku": "FDE14TA/A", "price": 1}))
+    def test_parse_categories_keeps_page_order_without_duplicates_or_non_category_pages(self):
+        self.assertEqual(parse_categories(self.landing), ("mac", "ipad", "vision-pro"))
 
-    def test_max_price_accepts_plain_and_comma_separated_numbers(self):
-        self.assertEqual(parse_max_price("60000"), 60000)
-        self.assertEqual(parse_max_price(" 60,000 "), 60000)
-        self.assertIsNone(parse_max_price(""))
-        with self.assertRaises(ValueError) as raised:
-            parse_max_price("6萬")
-        self.assertIn("MAX_PRICE_TWD", str(raised.exception))
+    def test_categories_from_landing_page_plus_previous_run(self):
+        previous = {"OLD": product("OLD", "AirPods", 1, "airpods"), "M": product("M", category="mac")}
+        categories, problems = categories_to_check(previous, lambda: ("mac", "ipad"), log=lambda _: None)
+        self.assertEqual(categories, ("mac", "ipad", "airpods"))
+        self.assertEqual(problems, ())
+
+    def test_unreadable_landing_page_falls_back_to_defaults_without_failing(self):
+        def broken():
+            raise RuntimeError("無法讀取首頁")
+
+        for discover in (broken, lambda: ()):
+            categories, problems = categories_to_check(None, discover, log=lambda _: None)
+            self.assertEqual(categories, DEFAULT_CATEGORIES)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("改用預設分類", problems[0])
 
 
 class SettingsTests(unittest.TestCase):
-    def test_unset_categories_variable_uses_defaults(self):
-        with patch.dict("os.environ", {"APPLE_CATEGORIES": ""}):
-            self.assertEqual(Settings.from_env().categories, DEFAULT_CATEGORIES)
-        self.assertNotIn("airpods", DEFAULT_CATEGORIES)
-        with patch.dict("os.environ", {"APPLE_CATEGORIES": "mac, ipad"}):
-            self.assertEqual(Settings.from_env().categories, ("mac", "ipad"))
-
     def test_health_setting_comes_from_environment(self):
         with patch.dict("os.environ", {"HEALTH_CHECK": "true"}):
             self.assertTrue(Settings.from_env().health_check)
@@ -235,20 +235,26 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(calls, ["mac", "airpods"])
         sleep.assert_not_called()
 
-    def test_missing_category_page_is_treated_as_empty(self):
+    def test_missing_category_page_is_treated_as_empty_without_a_problem(self):
         result, calls, _ = self.collect_with_pages(
             {"mac": [page_with([tile()])], "airpods": [None], "ipad": [page_with([])]}
         )
         self.assertEqual(set(result.products), {"FTESTTA/A"})
         self.assertEqual(calls, ["mac", "airpods", "ipad"])
-        self.assertEqual(len(result.problems), 1)
-        self.assertIn("airpods", result.problems[0])
-        self.assertIn("404", result.problems[0])
+        self.assertEqual(result.problems, ())
         self.assertEqual(result.failed, ())
 
-    def test_every_category_missing_stops_with_error(self):
-        with self.assertRaises(ValueError):
-            self.collect_with_pages({"mac": [None], "ipad": [None]})
+    def test_removed_category_reports_its_products_as_gone(self):
+        previous = {"OLD": product("OLD", "AirPods", 1, "airpods"), "FTESTTA/A": product()}
+        result, _, _ = self.collect_with_pages(
+            {"mac": [page_with([tile()])], "airpods": [None, None, None]}, previous
+        )
+        self.assertEqual(set(result.products), {"FTESTTA/A"})
+        self.assertEqual(result.problems, ())
+
+    def test_every_category_missing_on_first_run_does_not_raise(self):
+        result, _, _ = self.collect_with_pages({"mac": [None], "ipad": [None]})
+        self.assertEqual(result.products, {})
 
     def test_broken_category_keeps_previous_products_without_failing(self):
         previous = {"OLDIPAD": product("OLDIPAD", "iPad", 1, "ipad"), "FTESTTA/A": product()}
@@ -284,11 +290,14 @@ class CollectTests(unittest.TestCase):
         )
         self.assertEqual(result.products["DUP"]["price"], 800)
 
-    def test_every_category_broken_still_fails_even_with_previous_products(self):
+    def test_whole_store_unreadable_keeps_previous_products_without_raising(self):
         previous = {"OLD": product("OLD", "Mac", 1, "mac")}
-        with self.assertRaises(ValueError) as raised:
-            self.collect_with_pages({"mac": [RuntimeError("down")], "ipad": [RuntimeError("down")]}, previous)
-        self.assertIn("所有分類都讀取失敗", str(raised.exception))
+        for pages in ({"mac": [RuntimeError("down")], "ipad": [RuntimeError("down")]},
+                      {"mac": [None, None, None], "ipad": [None]},
+                      {"mac": [page_with([])] * 3, "ipad": [page_with([])]}):
+            result, _, _ = self.collect_with_pages(pages, previous)
+            self.assertEqual(result.products, previous)
+            self.assertIn("所有分類都讀不到商品", result.problems[-1])
 
 
 class FetchTests(unittest.TestCase):
@@ -400,9 +409,9 @@ class RunTests(unittest.TestCase):
 
     def run_monitor(self, pages, **overrides):
         overrides.setdefault("notify_first_run", False)
-        settings = Settings(categories=tuple(pages), state_file=self.state, **overrides)
+        settings = Settings(state_file=self.state, **overrides)
         with patch("apple_refurb_monitor.time.sleep"):
-            return run(settings, self.messages.append, fake_fetcher(pages))
+            return run(settings, self.messages.append, fake_fetcher(pages), discover=lambda: tuple(pages))
 
     def test_first_run_saves_baseline_silently_when_notify_disabled(self):
         self.assertEqual(self.run_monitor({"mac": [page_with([tile()])]}), 0)
@@ -413,12 +422,12 @@ class RunTests(unittest.TestCase):
         self.run_monitor({"mac": [page_with([tile()])]}, notify_first_run=True)
         self.assertIn("已啟動", self.messages[0])
 
-    def test_first_run_with_broken_category_does_not_save_baseline(self):
-        with self.assertRaises(RuntimeError) as raised:
-            self.run_monitor({"mac": [page_with([tile()])], "ipad": [RuntimeError("down")]})
-        self.assertIn("ipad", str(raised.exception))
-        self.assertIn("從 APPLE_CATEGORIES 拿掉", str(raised.exception))
+    def test_first_run_with_broken_category_does_not_save_baseline_or_fail(self):
+        result = self.run_monitor({"mac": [page_with([tile()])], "ipad": [RuntimeError("down")]}, health_check=True)
+        self.assertEqual(result, 0)
         self.assertFalse(self.state.exists())
+        self.assertEqual(len(self.messages), 1)
+        self.assertIn("這次先不建立", self.messages[0])
 
     def test_changes_are_saved_and_sent(self):
         save_state(self.state, {"GONE": product("GONE", "Old Mac", 1000)})
@@ -434,10 +443,16 @@ class RunTests(unittest.TestCase):
         self.assertEqual(self.messages, [])
         self.assertEqual(self.state.read_text(encoding="utf-8"), before)
 
-    def test_filters_apply_to_the_saved_products(self):
-        self.run_monitor({"mac": [page_with([tile(), tile(sku="AIR", title="MacBook Air")])]},
-                         filters=Filters(exclude_keywords=("air",)))
-        self.assertEqual(set(load_state(self.state)), {"FTESTTA/A"})
+    def test_every_product_is_tracked(self):
+        self.run_monitor({"mac": [page_with([tile(), tile(sku="AIR", title="MacBook Air", price="99999")])]})
+        self.assertEqual(set(load_state(self.state)), {"FTESTTA/A", "AIR"})
+
+    def test_whole_store_down_sends_nothing_and_keeps_the_snapshot(self):
+        save_state(self.state, {"FTESTTA/A": product()})
+        before = self.state.read_text(encoding="utf-8")
+        self.assertEqual(self.run_monitor({"mac": [RuntimeError("down")]}), 0)
+        self.assertEqual(self.messages, [])
+        self.assertEqual(self.state.read_text(encoding="utf-8"), before)
 
     def test_dry_run_leaves_state_file_untouched(self):
         save_state(self.state, {"GONE": product("GONE")})
@@ -461,11 +476,11 @@ class RunTests(unittest.TestCase):
 
     def test_health_lists_category_problems_without_failing_the_run(self):
         save_state(self.state, {"FTESTTA/A": product()})
-        result = self.run_monitor({"mac": [page_with([tile()])], "airpods": [None]}, health_check=True)
+        result = self.run_monitor({"mac": [page_with([tile()])], "ipad": [RuntimeError("timed out")]}, health_check=True)
         self.assertEqual(result, 0)
         self.assertEqual(len(self.messages), 1)
         self.assertIn("有分類需要留意", self.messages[0])
-        self.assertIn("⚠️ airpods：Apple 沒有這個分類的頁面（404）", self.messages[0])
+        self.assertIn("⚠️ ipad：讀取失敗", self.messages[0])
         self.assertNotIn("本次商品檢查成功", self.messages[0])
 
     def test_category_problems_alone_send_no_hourly_message(self):
@@ -475,18 +490,6 @@ class RunTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
-    def test_invalid_setting_is_reported_on_telegram(self):
-        env = {"MAX_PRICE_TWD": "6萬", "TELEGRAM_BOT_TOKEN": "token", "TELEGRAM_CHAT_ID": "chat", "DRY_RUN": "false"}
-        with patch.dict("os.environ", env), \
-             patch("apple_refurb_monitor.run") as run_mock, \
-             patch("apple_refurb_monitor.telegram_send") as send:
-            self.assertEqual(main([]), 1)
-        run_mock.assert_not_called()
-        message, config = send.call_args.args
-        self.assertIn("執行失敗", message)
-        self.assertIn("設定錯誤：MAX_PRICE_TWD 必須是整數", message)
-        self.assertEqual(config, TelegramConfig("token", "chat"))
-
     def test_failed_check_sends_error_message_and_never_health(self):
         env = {"HEALTH_CHECK": "true", "TELEGRAM_BOT_TOKEN": "token", "TELEGRAM_CHAT_ID": "chat", "DRY_RUN": "false"}
         with patch.dict("os.environ", env), \
