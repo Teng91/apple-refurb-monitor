@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-09T09:01:03.938821+00:00",
-  "product_count": 60,
+  "checked_at": "2026-12-09T11:01:09.111026+00:00",
+  "product_count": 59,
   "products": {
     "FDH74TA/A": {
       "sku": "FDH74TA/A",
@@ -266,13 +266,6 @@
       "title": "16 吋 MacBook Pro Apple M4 Max 晶片配備 16 核心 CPU 與 40 核心 GPU - 太空黑色 (整修品)",
       "price": 127100,
       "url": "https://www.apple.com/tw/shop/product/fx313ta/a/16-%E5%90%8B-MacBook-Pro-Apple-M4-Max-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-16-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-40-%E6%A0%B8%E5%BF%83-GPU-%E5%A4%AA%E7%A9%BA%E9%BB%91%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "mac"
-    },
-    "G15T2TA/A": {
-      "sku": "G15T2TA/A",
-      "title": "13 吋 MacBook Air Apple M2 晶片配備 8 核心 CPU 與 10 核心 GPU - 太空灰色 (整修品)",
-      "price": 34600,
-      "url": "https://www.apple.com/tw/shop/product/g15t2ta/a/refurbished-13-inch-macbook-air-apple-m2-chip-with-8%E2%80%91core-cpu-and-10%E2%80%91core-gpu-space-gray",
       "category": "mac"
     },
     "G1DF0TA/A": {
