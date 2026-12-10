@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-10T08:01:03.841845+00:00",
-  "product_count": 52,
+  "checked_at": "2026-12-10T09:01:06.341288+00:00",
+  "product_count": 51,
   "products": {
     "FDH74TA/A": {
       "sku": "FDH74TA/A",
@@ -301,13 +301,6 @@
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
       "price": 45400,
       "url": "https://www.apple.com/tw/shop/product/g1l01ta/a",
-      "category": "mac"
-    },
-    "G1L02TA/A": {
-      "sku": "G1L02TA/A",
-      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
-      "price": 51300,
-      "url": "https://www.apple.com/tw/shop/product/g1l02ta/a",
       "category": "mac"
     },
     "G1L31TA/A": {
