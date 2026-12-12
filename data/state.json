@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-12T15:01:04.887932+00:00",
-  "product_count": 40,
+  "checked_at": "2026-12-12T16:01:08.017905+00:00",
+  "product_count": 39,
   "products": {
     "FDHC4TA/A": {
       "sku": "FDHC4TA/A",
@@ -57,13 +57,6 @@
       "price": 7200,
       "url": "https://www.apple.com/tw/shop/product/fn893ta/a/apple-tv-4k-128gb-%E7%AC%AC-3-%E4%BB%A3-wi-fi%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "appletv"
-    },
-    "FNXE3TA/A": {
-      "sku": "FNXE3TA/A",
-      "title": "11 吋 iPad Pro Wi-Fi 128GB (第 4 代) 銀色 (整修品)",
-      "price": 23300,
-      "url": "https://www.apple.com/tw/shop/product/fnxe3ta/a/11-%E5%90%8B-iPad-Pro-Wi-Fi-128GB-%E7%AC%AC-4-%E4%BB%A3-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "ipad"
     },
     "FNYC3TA/A": {
       "sku": "FNYC3TA/A",
