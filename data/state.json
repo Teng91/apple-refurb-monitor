@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-12T05:01:04.939483+00:00",
-  "product_count": 41,
+  "checked_at": "2026-12-12T15:01:04.887932+00:00",
+  "product_count": 40,
   "products": {
     "FDHC4TA/A": {
       "sku": "FDHC4TA/A",
@@ -49,13 +49,6 @@
       "title": "MacBook Neo Apple A18 Pro 晶片 - 靛青色 (整修品)",
       "price": 20490,
       "url": "https://www.apple.com/tw/shop/product/fhff4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%9D%9B%E9%9D%92%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "mac"
-    },
-    "FHFH4TA/A": {
-      "sku": "FHFH4TA/A",
-      "title": "MacBook Neo Apple A18 Pro 晶片 - 胭粉色 (整修品)",
-      "price": 20490,
-      "url": "https://www.apple.com/tw/shop/product/fhfh4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E8%83%AD%E7%B2%89%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "FN893TA/A": {
