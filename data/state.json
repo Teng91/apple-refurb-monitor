@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-13T15:01:03.417353+00:00",
-  "product_count": 38,
+  "checked_at": "2026-12-13T17:01:46.195417+00:00",
+  "product_count": 37,
   "products": {
     "FDHC4TA/A": {
       "sku": "FDHC4TA/A",
@@ -43,13 +43,6 @@
       "price": 20490,
       "url": "https://www.apple.com/tw/shop/product/fhff4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%9D%9B%E9%9D%92%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
-    },
-    "FN893TA/A": {
-      "sku": "FN893TA/A",
-      "title": "Apple TV 4K 128GB (第 3 代) Wi-Fi+乙太網路 (整修品)",
-      "price": 7200,
-      "url": "https://www.apple.com/tw/shop/product/fn893ta/a/apple-tv-4k-128gb-%E7%AC%AC-3-%E4%BB%A3-wi-fi%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "appletv"
     },
     "FNYC3TA/A": {
       "sku": "FNYC3TA/A",
