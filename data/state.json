@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-14T04:01:04.635510+00:00",
-  "product_count": 35,
+  "checked_at": "2026-12-14T07:01:07.258480+00:00",
+  "product_count": 33,
   "products": {
     "FDHC4TA/A": {
       "sku": "FDHC4TA/A",
@@ -35,13 +35,6 @@
       "title": "16 吋 MacBook Pro Apple M5 Pro 晶片配備 18 核心 CPU 與 20 核心 GPU - 太空黑色 (整修品)",
       "price": 102800,
       "url": "https://www.apple.com/tw/shop/product/fgec4ta/a/16-%E5%90%8B-MacBook-Pro-Apple-M5-Pro-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-18-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-20-%E6%A0%B8%E5%BF%83-GPU-%E5%A4%AA%E7%A9%BA%E9%BB%91%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "mac"
-    },
-    "FHFF4TA/A": {
-      "sku": "FHFF4TA/A",
-      "title": "MacBook Neo Apple A18 Pro 晶片 - 靛青色 (整修品)",
-      "price": 20490,
-      "url": "https://www.apple.com/tw/shop/product/fhff4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%9D%9B%E9%9D%92%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "FNYC3TA/A": {
@@ -224,13 +217,6 @@
       "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路、奈米紋理玻璃 - 橙色 (整修品)",
       "price": 93900,
       "url": "https://www.apple.com/tw/shop/product/g1k82ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E5%A5%88%E7%B1%B3-%E7%B4%8B%E7%90%86-%E7%8E%BB%E7%92%83-%E6%A9%99%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "mac"
-    },
-    "G1L01TA/A": {
-      "sku": "G1L01TA/A",
-      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
-      "price": 45400,
-      "url": "https://www.apple.com/tw/shop/product/g1l01ta/a",
       "category": "mac"
     },
     "G1L31TA/A": {
