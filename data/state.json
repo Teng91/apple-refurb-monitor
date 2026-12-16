@@ -1,7 +1,14 @@
 {
-  "checked_at": "2026-12-15T18:01:04.477325+00:00",
-  "product_count": 40,
+  "checked_at": "2026-12-16T05:01:06.227281+00:00",
+  "product_count": 79,
   "products": {
+    "FD2Q4TA/A": {
+      "sku": "FD2Q4TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 綠色 (整修品)",
+      "price": 58200,
+      "url": "https://www.apple.com/tw/shop/product/fd2q4ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E7%B6%A0%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
     "FDH84TA/A": {
       "sku": "FDH84TA/A",
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
@@ -37,6 +44,20 @@
       "url": "https://www.apple.com/tw/shop/product/fdv94ta/a",
       "category": "mac"
     },
+    "FDVD4TA/A": {
+      "sku": "FDVD4TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 星光色 (整修品)",
+      "price": 42200,
+      "url": "https://www.apple.com/tw/shop/product/fdvd4ta/a",
+      "category": "mac"
+    },
+    "FDVH4TA/A": {
+      "sku": "FDVH4TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 午夜色 (整修品)",
+      "price": 42200,
+      "url": "https://www.apple.com/tw/shop/product/fdvh4ta/a",
+      "category": "mac"
+    },
     "FDVK4TA/A": {
       "sku": "FDVK4TA/A",
       "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 午夜色 (整修品)",
@@ -49,6 +70,48 @@
       "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 天藍色 (整修品)",
       "price": 42200,
       "url": "https://www.apple.com/tw/shop/product/fdvq4ta/a",
+      "category": "mac"
+    },
+    "FFEL4TA/A": {
+      "sku": "FFEL4TA/A",
+      "title": "Studio Display XDR - 標準玻璃 - 可調整斜度與高度的支架 (整修品)",
+      "price": 93190,
+      "url": "https://www.apple.com/tw/shop/product/ffel4ta/a/%E6%A8%99%E6%BA%96%E7%8E%BB%E7%92%83-%E5%8F%AF%E8%AA%BF%E6%95%B4%E6%96%9C%E5%BA%A6%E8%88%87%E9%AB%98%E5%BA%A6%E7%9A%84%E6%94%AF%E6%9E%B6",
+      "category": "mac"
+    },
+    "FFEP4TA/A": {
+      "sku": "FFEP4TA/A",
+      "title": "Studio Display XDR - 奈米紋理玻璃 - 可調整斜度與高度的支架 (整修品)",
+      "price": 101890,
+      "url": "https://www.apple.com/tw/shop/product/ffep4ta/a/%E5%A5%88%E7%B1%B3%E7%B4%8B%E7%90%86%E7%8E%BB%E7%92%83-%E5%8F%AF%E8%AA%BF%E6%95%B4%E6%96%9C%E5%BA%A6%E8%88%87%E9%AB%98%E5%BA%A6%E7%9A%84%E6%94%AF%E6%9E%B6",
+      "category": "mac"
+    },
+    "FFEQ4TA/A": {
+      "sku": "FFEQ4TA/A",
+      "title": "Studio Display XDR - 奈米紋理玻璃 - VESA 吊架連接器 (整修品)",
+      "price": 91690,
+      "url": "https://www.apple.com/tw/shop/product/ffeq4ta/a/%E5%A5%88%E7%B1%B3%E7%B4%8B%E7%90%86%E7%8E%BB%E7%92%83-VESA-%E5%90%8A%E6%9E%B6%E9%80%A3%E6%8E%A5%E5%99%A8",
+      "category": "mac"
+    },
+    "FFEW4TA/A": {
+      "sku": "FFEW4TA/A",
+      "title": "Studio Display - 標準玻璃 - 可調整斜度與高度的支架 (整修品)",
+      "price": 55190,
+      "url": "https://www.apple.com/tw/shop/product/ffew4ta/a/Studio-Display-%E6%A8%99%E6%BA%96%E7%8E%BB%E7%92%83-%E5%8F%AF%E8%AA%BF%E6%95%B4%E6%96%9C%E5%BA%A6%E8%88%87%E9%AB%98%E5%BA%A6%E7%9A%84%E6%94%AF%E6%9E%B6-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FFEX4TA/A": {
+      "sku": "FFEX4TA/A",
+      "title": "Studio Display - 標準玻璃 - 可調整斜度的支架 (整修品)",
+      "price": 44990,
+      "url": "https://www.apple.com/tw/shop/product/ffex4ta/a/Studio-Display-%E6%A8%99%E6%BA%96%E7%8E%BB%E7%92%83-%E5%8F%AF%E8%AA%BF%E6%95%B4%E6%96%9C%E5%BA%A6%E7%9A%84%E6%94%AF%E6%9E%B6-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FFF14TA/A": {
+      "sku": "FFF14TA/A",
+      "title": "Studio Display - 奈米紋理玻璃 - 可調整斜度的支架 (整修品)",
+      "price": 53290,
+      "url": "https://www.apple.com/tw/shop/product/fff14ta/a/Studio-Display-%E5%A5%88%E7%B1%B3%E7%B4%8B%E7%90%86%E7%8E%BB%E7%92%83-%E5%8F%AF%E8%AA%BF%E6%95%B4%E6%96%9C%E5%BA%A6%E7%9A%84%E6%94%AF%E6%9E%B6-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "FGE44TA/A": {
@@ -86,6 +149,55 @@
       "url": "https://www.apple.com/tw/shop/product/fgee4ta/a/16-%E5%90%8B-MacBook-Pro-Apple-M5-Max-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-18-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-40-%E6%A0%B8%E5%BF%83-GPU-%E5%A4%AA%E7%A9%BA%E9%BB%91%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
+    "FHFA4TA/A": {
+      "sku": "FHFA4TA/A",
+      "title": "MacBook Neo Apple A18 Pro 晶片 - 銀色 (整修品)",
+      "price": 20490,
+      "url": "https://www.apple.com/tw/shop/product/fhfa4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FHFC4TA/A": {
+      "sku": "FHFC4TA/A",
+      "title": "含 Touch ID 的 MacBook Neo Apple A18 Pro 晶片 - 銀色 (整修品)",
+      "price": 22790,
+      "url": "https://www.apple.com/tw/shop/product/fhfc4ta/a/%E5%90%AB-Touch-ID-%E7%9A%84-MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FHFE4TA/A": {
+      "sku": "FHFE4TA/A",
+      "title": "含 Touch ID 的 MacBook Neo Apple A18 Pro 晶片 - 青橘黃色 (整修品)",
+      "price": 22790,
+      "url": "https://www.apple.com/tw/shop/product/fhfe4ta/a/%E5%90%AB-Touch-ID-%E7%9A%84-MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%9D%92%E6%A9%98%E9%BB%83%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FHFF4TA/A": {
+      "sku": "FHFF4TA/A",
+      "title": "MacBook Neo Apple A18 Pro 晶片 - 靛青色 (整修品)",
+      "price": 20490,
+      "url": "https://www.apple.com/tw/shop/product/fhff4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%9D%9B%E9%9D%92%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FHFG4TA/A": {
+      "sku": "FHFG4TA/A",
+      "title": "含 Touch ID 的 MacBook Neo Apple A18 Pro 晶片 - 靛青色 (整修品)",
+      "price": 22790,
+      "url": "https://www.apple.com/tw/shop/product/fhfg4ta/a/%E5%90%AB-Touch-ID-%E7%9A%84-MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%9D%9B%E9%9D%92%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FHFH4TA/A": {
+      "sku": "FHFH4TA/A",
+      "title": "MacBook Neo Apple A18 Pro 晶片 - 胭粉色 (整修品)",
+      "price": 20490,
+      "url": "https://www.apple.com/tw/shop/product/fhfh4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E8%83%AD%E7%B2%89%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FHFJ4TA/A": {
+      "sku": "FHFJ4TA/A",
+      "title": "含 Touch ID 的 MacBook Neo Apple A18 Pro 晶片 - 胭粉色 (整修品)",
+      "price": 22790,
+      "url": "https://www.apple.com/tw/shop/product/fhfj4ta/a/13-%E5%90%8B-macbook-neo-%E8%83%AD%E7%B2%89%E8%89%B2",
+      "category": "mac"
+    },
     "FNYC3TA/A": {
       "sku": "FNYC3TA/A",
       "title": "11 吋 iPad Pro Wi-Fi + 行動網路 128GB (第 4 代) 太空灰色 (整修品)",
@@ -114,11 +226,53 @@
       "url": "https://www.apple.com/tw/shop/product/fvw23ta/a/11-%E5%90%8B-iPad-Pro-M4-Wi-Fi-%E8%A1%8C%E5%8B%95%E7%B6%B2%E8%B7%AF%E6%A9%9F%E5%9E%8B-256GB-%E9%85%8D%E5%82%99%E6%A8%99%E6%BA%96%E7%8E%BB%E7%92%83-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "ipad"
     },
+    "FWUC3TA/A": {
+      "sku": "FWUC3TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU - 銀色 (整修品)",
+      "price": 39600,
+      "url": "https://www.apple.com/tw/shop/product/fwuc3ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FWUE3TA/A": {
+      "sku": "FWUE3TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU - 綠色 (整修品)",
+      "price": 39600,
+      "url": "https://www.apple.com/tw/shop/product/fwue3ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-%E7%B6%A0%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FWUF3TA/A": {
+      "sku": "FWUF3TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU - 藍色 (整修品)",
+      "price": 39600,
+      "url": "https://www.apple.com/tw/shop/product/fwuf3ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-%E8%97%8D%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
     "FWUU3TA/A": {
       "sku": "FWUU3TA/A",
       "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 銀色 (整修品)",
       "price": 46300,
       "url": "https://www.apple.com/tw/shop/product/fwuu3ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FWUV3TA/A": {
+      "sku": "FWUV3TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 銀色 (整修品)",
+      "price": 52300,
+      "url": "https://www.apple.com/tw/shop/product/fwuv3ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FWUY3TA/A": {
+      "sku": "FWUY3TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 綠色 (整修品)",
+      "price": 46300,
+      "url": "https://www.apple.com/tw/shop/product/fwuy3ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E7%B6%A0%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "FWV03TA/A": {
+      "sku": "FWV03TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 綠色 (整修品)",
+      "price": 52300,
+      "url": "https://www.apple.com/tw/shop/product/fwv03ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E7%B6%A0%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "FWV13TA/A": {
@@ -233,6 +387,48 @@
       "url": "https://www.apple.com/tw/shop/product/g1dh0ta/a/15-%E5%90%8B-MacBook-Air-Apple-M4-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-10-%E6%A0%B8%E5%BF%83-GPU-%E5%8D%88%E5%A4%9C%E8%89%B2-(%E6%95%B4%E4%BF%AE%E5%93%81)",
       "category": "mac"
     },
+    "G1E22TA/A": {
+      "sku": "G1E22TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU - 銀色 (整修品)",
+      "price": 54500,
+      "url": "https://www.apple.com/tw/shop/product/g1e22ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "G1E24TA/A": {
+      "sku": "G1E24TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU - 銀色 (整修品)",
+      "price": 51500,
+      "url": "https://www.apple.com/tw/shop/product/g1e24ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "G1E33TA/A": {
+      "sku": "G1E33TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU - 黃色 (整修品)",
+      "price": 45600,
+      "url": "https://www.apple.com/tw/shop/product/g1e33ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-%E9%BB%83%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "G1E70TA/A": {
+      "sku": "G1E70TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU、Gigabit 乙太網路 - 紫色 (整修品)",
+      "price": 40500,
+      "url": "https://www.apple.com/tw/shop/product/g1e70ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-Gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E7%B4%AB%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "G1E71TA/A": {
+      "sku": "G1E71TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 8 核心 CPU 與 8 核心 GPU - 紫色 (整修品)",
+      "price": 45600,
+      "url": "https://www.apple.com/tw/shop/product/g1e71ta/a/24-%E5%90%8B-iMac-Apple-M4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-8-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-8-%E6%A0%B8%E5%BF%83-GPU-%E7%B4%AB%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "G1EH1TA/A": {
+      "sku": "G1EH1TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路、奈米紋理玻璃 - 銀色 (整修品)",
+      "price": 52300,
+      "url": "https://www.apple.com/tw/shop/product/g1eh1ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E5%A5%88%E7%B1%B3-%E7%B4%8B%E7%90%86-%E7%8E%BB%E7%92%83-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
     "G1FF5TA/A": {
       "sku": "G1FF5TA/A",
       "title": "14 吋 MacBook Pro Apple M4 Pro 晶片配備 14 核心 CPU 與 20 核心 GPU、奈米紋理顯示器 - 太空黑色 (整修品)",
@@ -247,11 +443,39 @@
       "url": "https://www.apple.com/tw/shop/product/g1ff9ta/a/14-%E5%90%8B-MacBook-Pro-Apple-M4-Pro-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-14-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-20-%E6%A0%B8%E5%BF%83-GPU%E5%A5%88%E7%B1%B3%E7%B4%8B%E7%90%86%E9%A1%AF%E7%A4%BA%E5%99%A8-%E5%A4%AA%E7%A9%BA%E9%BB%91%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
+    "G1FSNTA/A": {
+      "sku": "G1FSNTA/A",
+      "title": "16 吋 MacBook Pro Apple M4 Max 晶片配備 16 核心 CPU 與 40 核心 GPU、奈米紋理顯示器 - 銀色 (整修品)",
+      "price": 295200,
+      "url": "https://www.apple.com/tw/shop/product/g1fsnta/a/16-%E5%90%8B-MacBook-Pro-Apple-M4-Max-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-16-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-40-%E6%A0%B8%E5%BF%83-GPU%E5%A5%88%E7%B1%B3%E7%B4%8B%E7%90%86%E9%A1%AF%E7%A4%BA%E5%99%A8-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
     "G1H80TA/A": {
       "sku": "G1H80TA/A",
       "title": "13 吋 MacBook Air Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU - 天藍色 (整修品)",
       "price": 42900,
       "url": "https://www.apple.com/tw/shop/product/g1h80ta/a/13-%E5%90%8B-MacBook-Air-Apple-M4-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-10-%E6%A0%B8%E5%BF%83-GPU-%E5%A4%A9%E8%97%8D%E8%89%B2-(%E6%95%B4%E4%BF%AE%E5%93%81)",
+      "category": "mac"
+    },
+    "G1K16TA/A": {
+      "sku": "G1K16TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 銀色 (整修品)",
+      "price": 88000,
+      "url": "https://www.apple.com/tw/shop/product/g1k16ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "G1K35TA/A": {
+      "sku": "G1K35TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 綠色 (整修品)",
+      "price": 73100,
+      "url": "https://www.apple.com/tw/shop/product/g1k35ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E7%B6%A0%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
+      "category": "mac"
+    },
+    "G1K55TA/A": {
+      "sku": "G1K55TA/A",
+      "title": "24 吋 iMac Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、Gigabit 乙太網路 - 藍色 (整修品)",
+      "price": 73100,
+      "url": "https://www.apple.com/tw/shop/product/g1k55ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E8%97%8D%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "G1K56TA/A": {
@@ -273,6 +497,55 @@
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 星光色 (整修品)",
       "price": 45400,
       "url": "https://www.apple.com/tw/shop/product/g1l31ta/a",
+      "category": "mac"
+    },
+    "G1LQ0TA/A": {
+      "sku": "G1LQ0TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
+      "price": 48200,
+      "url": "https://www.apple.com/tw/shop/product/g1lq0ta/a",
+      "category": "mac"
+    },
+    "G1LS2TA/A": {
+      "sku": "G1LS2TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
+      "price": 63300,
+      "url": "https://www.apple.com/tw/shop/product/g1ls2ta/a",
+      "category": "mac"
+    },
+    "G1LT0TA/A": {
+      "sku": "G1LT0TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 星光色 (整修品)",
+      "price": 48200,
+      "url": "https://www.apple.com/tw/shop/product/g1lt0ta/a",
+      "category": "mac"
+    },
+    "G1LW0TA/A": {
+      "sku": "G1LW0TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 午夜色 (整修品)",
+      "price": 48200,
+      "url": "https://www.apple.com/tw/shop/product/g1lw0ta/a",
+      "category": "mac"
+    },
+    "G1LY2TA/A": {
+      "sku": "G1LY2TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 午夜色 (整修品)",
+      "price": 63300,
+      "url": "https://www.apple.com/tw/shop/product/g1ly2ta/a",
+      "category": "mac"
+    },
+    "G1LZ0TA/A": {
+      "sku": "G1LZ0TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 天藍色 (整修品)",
+      "price": 48200,
+      "url": "https://www.apple.com/tw/shop/product/g1lz0ta/a",
+      "category": "mac"
+    },
+    "G1LZ1TA/A": {
+      "sku": "G1LZ1TA/A",
+      "title": "15 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 天藍色 (整修品)",
+      "price": 54100,
+      "url": "https://www.apple.com/tw/shop/product/g1lz1ta/a",
       "category": "mac"
     },
     "G1N04TA/A": {
