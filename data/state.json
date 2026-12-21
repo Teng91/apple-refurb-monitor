@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-20T10:01:07.218914+00:00",
-  "product_count": 60,
+  "checked_at": "2026-12-21T02:01:15.407993+00:00",
+  "product_count": 59,
   "products": {
     "FD2Q4TA/A": {
       "sku": "FD2Q4TA/A",
@@ -147,13 +147,6 @@
       "title": "11 吋 iPad Pro Wi-Fi + 行動網路 256GB (第 4 代) 太空灰色 (整修品)",
       "price": 30500,
       "url": "https://www.apple.com/tw/shop/product/fnye3ta/a/11-%E5%90%8B-iPad-Pro-Wi-Fi-%E8%A1%8C%E5%8B%95%E7%B6%B2%E8%B7%AF-256GB-%E7%AC%AC-4-%E4%BB%A3-%E5%A4%AA%E7%A9%BA%E7%81%B0%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "ipad"
-    },
-    "FNYF3TA/A": {
-      "sku": "FNYF3TA/A",
-      "title": "11 吋 iPad Pro Wi-Fi + 行動網路 256GB (第 4 代) 銀色 (整修品)",
-      "price": 30500,
-      "url": "https://www.apple.com/tw/shop/product/fnyf3ta/a/11-%E5%90%8B-iPad-Pro-Wi-Fi-%E8%A1%8C%E5%8B%95%E7%B6%B2%E8%B7%AF-256GB-%E7%AC%AC-4-%E4%BB%A3-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "ipad"
     },
     "FVW23TA/A": {
