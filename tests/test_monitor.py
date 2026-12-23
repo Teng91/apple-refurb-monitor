@@ -273,6 +273,25 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(result.products["A"]["price"], 90)
         self.assertEqual(len(calls), 3)
 
+    def test_failed_reread_keeps_what_was_read_and_does_not_remove_anything(self):
+        previous = {"FTESTTA/A": product(price=50000), "GONE": product("GONE")}
+        result, calls, _ = self.collect_with_pages(
+            {"mac": [page_with([tile(), tile(sku="NEW")]), RuntimeError("down")]}, previous
+        )
+        self.assertEqual(set(result.products), {"FTESTTA/A", "NEW", "GONE"})
+        self.assertEqual(result.products["FTESTTA/A"]["price"], 39900)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("mac：重新讀取失敗，1 項不見的商品", result.problems[0])
+
+    def test_failed_reread_of_a_missing_or_empty_page_keeps_its_products(self):
+        previous = {"FTESTTA/A": product(), "AIR": product("AIR", "AirPods", 1, "airpods")}
+        for first in (None, page_with([])):
+            result, _, _ = self.collect_with_pages(
+                {"mac": [page_with([tile()])], "airpods": [first, RuntimeError("down")]}, previous
+            )
+            self.assertEqual(result.products, previous)
+            self.assertEqual(len(result.problems), 1)
+
     def test_nothing_is_reread_when_no_product_is_missing(self):
         previous = {"FTESTTA/A": product(), "HUB": product("HUB", category="accessories"), "BAD": product("BAD")}
         _, calls, sleep = self.collect_with_pages(

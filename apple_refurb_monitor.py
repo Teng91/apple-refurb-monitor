@@ -235,10 +235,11 @@ def merge_reads(first: CategoryPage | None, second: CategoryPage | None) -> Cate
 
 def read_category(
     category: str, expected: set[str], fetcher: CategoryFetcher, log: Logger = print
-) -> CategoryPage | None:
+) -> tuple[CategoryPage | None, set[str]]:
     """Read a category, and again while any of the expected SKUs is missing from it.
 
-    A product only counts as gone when none of the reads lists it.
+    A product only counts as gone when none of the reads lists it. If a re-read fails, what was
+    read before it still counts, and the SKUs it should have confirmed as gone are returned too.
     """
     page = fetcher(category)
     for _ in range(MISSING_PRODUCT_REREADS):
@@ -247,8 +248,12 @@ def read_category(
             break
         log(f"{category}: 上次的 {len(missing)} 項商品不見了，{MISSING_PRODUCT_REREAD_SECONDS} 秒後重新讀取確認")
         time.sleep(MISSING_PRODUCT_REREAD_SECONDS)
-        page = merge_reads(page, fetcher(category))
-    return page
+        try:
+            page = merge_reads(page, fetcher(category))
+        except Exception as exc:
+            log(f"{category}: 重新讀取失敗（{str(exc)[:200]}）")
+            return page, missing
+    return page, set()
 
 
 @dataclass(frozen=True)
@@ -286,7 +291,7 @@ def collect(
         old_products = {sku: p for sku, p in previous.items() if p.get("category") == category}
         try:
             # Products already read under another category this run are not missing
-            page = read_category(category, old_products.keys() - fresh.keys(), fetcher, log)
+            page, unconfirmed = read_category(category, old_products.keys() - fresh.keys(), fetcher, log)
         except Exception as exc:
             if isinstance(exc, NoProductGrid) and not old_products and category not in DEFAULT_CATEGORIES:
                 problems.append(f"{category}：頁面沒有商品資料，可能不是商品分類，已略過")
@@ -295,6 +300,9 @@ def collect(
             failed.append(category)
             kept.update(old_products)
             continue
+        if unconfirmed:
+            problems.append(f"{category}：重新讀取失敗，{len(unconfirmed)} 項不見的商品先沿用上次資料，下次再確認")
+            kept.update({sku: old_products[sku] for sku in unconfirmed})
         if page is None:
             log(f"{category}: Apple 沒有這個分類的頁面（404），當作 0 項")
             continue
