@@ -102,6 +102,5 @@ Remove-Item Env:DRY_RUN, Env:HEALTH_CHECK                    # PowerShell 的環
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` | （無） | Telegram 傳送用；`DRY_RUN` 時不需要 |
 | `STATE_FILE` | `data/state.json` | 快照檔位置 |
-| `NOTIFY_ON_FIRST_RUN` | `true` | 第一次建立基準時要不要傳「已啟動」通知 |
 | `HEALTH_CHECK` | `false` | 檢查完多傳一則 Health 通知 |
 | `DRY_RUN` | `false` | Telegram 訊息只印出來，不真的傳，也不寫入快照檔 |

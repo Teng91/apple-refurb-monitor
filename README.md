@@ -88,6 +88,8 @@
 
 **同樣的變化通知收到兩次**：上一次執行在傳到一半時失敗（會另外收到「執行失敗」），下一次會把整批變化重傳一次。寧可重複也不會漏掉。
 
+**「執行失敗」說商品快照損壞**：`data/state.json` 的內容壞了，通常是手動編輯或合併衝突造成的，修好之前每次檢查都會失敗並通知。刪掉 `data/state.json`，再到 **Actions → Apple Refurbished Monitor → Run workflow** 手動執行一次，會重新建立基準資料並傳「✅ 已啟動」。損壞期間的商品變化不會補通知。
+
 **「執行失敗」說快照沒能 push 回 repository**：通知已經傳出去，但 `data/state.json` 沒存回去，修好之前每次檢查都可能重複收到同樣的變化。點訊息裡的連結看 log，常見原因是有人在執行期間手動改了 `data/state.json` 造成衝突，或 `main` 分支設了保護規則（**Settings → Rules** 或 **Branches**），不讓機器人直接 push。
 
 **Health 通知出現「讀取失敗，沿用上次的 N 項商品」**：偶爾一次是暫時的網路問題；連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
@@ -103,3 +105,5 @@
 ---
 
 運作細節、安全性說明、本機測試：見 [docs/development.md](docs/development.md)。
+
+授權條款：[MIT](LICENSE)，可以自由使用、修改和散布。

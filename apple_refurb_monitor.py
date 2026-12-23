@@ -50,8 +50,8 @@ CategoryDiscoverer = Callable[[], "tuple[str, ...]"]
 # --------------------------------------------------------------------------- settings
 
 
-def env_flag(name: str, default: str = "false") -> bool:
-    return os.getenv(name, default).strip().lower() in {"1", "true", "yes"}
+def env_flag(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes"}
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,6 @@ class TelegramConfig:
 class Settings:
     telegram: TelegramConfig = field(default_factory=TelegramConfig)
     state_file: Path = Path("data/state.json")
-    notify_first_run: bool = True
     health_check: bool = False
     # Print Telegram messages instead of sending them and leave the state file untouched
     dry_run: bool = False
@@ -78,7 +77,6 @@ class Settings:
         return cls(
             telegram=TelegramConfig.from_env(),
             state_file=Path(os.getenv("STATE_FILE", "data/state.json")),
-            notify_first_run=env_flag("NOTIFY_ON_FIRST_RUN", "true"),
             health_check=env_flag("HEALTH_CHECK"),
             dry_run=env_flag("DRY_RUN"),
         )
@@ -294,16 +292,29 @@ def collect(
 # --------------------------------------------------------------------------- state
 
 
+def _is_product(value: Any) -> bool:
+    """Whether a stored product has the fields comparing and notifying cannot do without."""
+    product = _as_dict(value)
+    return isinstance(product.get("price"), int) and all(isinstance(product.get(k), str) for k in ("title", "url"))
+
+
 def load_state(path: Path) -> Products | None:
     if not path.exists():
         return None
+
+    def damaged(reason: str) -> ValueError:
+        return ValueError(f"商品快照 {path} 損壞（{reason}）。請刪掉這個檔案，再手動執行一次重新建立基準資料")
+
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"狀態檔不是有效的 JSON: {path}（{exc}）") from exc
-    products = data.get("products") if isinstance(data, dict) else None
+    except ValueError as exc:  # not JSON, or not even UTF-8 text
+        raise damaged(f"不是有效的 JSON：{exc}") from exc
+    products = _as_dict(data).get("products")
     if not isinstance(products, dict):
-        raise ValueError(f"狀態檔格式錯誤: {path}")
+        raise damaged("缺少商品清單")
+    broken = [sku for sku, product in products.items() if not _is_product(product)]
+    if broken:
+        raise damaged(f"{len(broken)} 項商品資料不完整，例如 {broken[0]}")
     return products
 
 
@@ -383,17 +394,21 @@ def chunks(changes: list[Change], limit: int = 3900) -> list[str]:
     return result
 
 
-def health_message(checked_at: datetime, product_count: int, problems: tuple[str, ...] | list[str] = ()) -> str:
+def health_message(
+    checked_at: datetime, product_count: int | None, problems: tuple[str, ...] | list[str] = ()
+) -> str:
+    """The daily notice; product_count is None while there is no baseline to compare with yet."""
     if problems:
         status = "本次商品檢查完成，但有分類需要留意："
         status += "".join(f"\n⚠️ {problem}" for problem in problems)
     else:
         status = "本次商品檢查成功"
+    tracked = "尚未開始（基準資料還沒建立）" if product_count is None else f"{product_count} 項商品"
     return (
         "💚 Apple 整修品監控 Health\n"
         f"{status}\n"
         f"檢查時間：{checked_at.astimezone(TAIPEI):%Y-%m-%d %H:%M:%S}（台北）\n"
-        f"目前追蹤：{product_count} 項商品\n"
+        f"目前追蹤：{tracked}\n"
         "商品有異動時會另外通知。"
     )
 
@@ -481,15 +496,15 @@ def run(
     problems = [*discovery_problems, *result.problems]
     current = result.products
     messages: list[str] = []
+    no_baseline = previous is None and (result.failed or not current)
 
-    if previous is None and (result.failed or not current):
+    if no_baseline:
         # A baseline without these categories would report all their products as new next time
         problems.append("第一次建立基準資料時有分類讀取失敗或讀不到商品，這次先不建立，下次執行會再試")
     elif previous is None:
         persist(current)
         print(f"建立基準資料，共 {len(current)} 項")
-        if settings.notify_first_run:
-            messages.append(f"✅ Apple 整修品監控已啟動\n目前追蹤 {len(current)} 項商品。")
+        messages.append(f"✅ Apple 整修品監控已啟動\n目前追蹤 {len(current)} 項商品。")
     else:
         changes = compare(previous, current)
         if current != previous:
@@ -507,7 +522,8 @@ def run(
         # It proves the whole chain still works; problems on Apple's side, which never fail
         # the run, are listed here once a day instead of in an error message every run.
         # Sent first: if it failed after the changes were sent, they would all be sent again.
-        messages.insert(0, health_message(datetime.now(timezone.utc), len(current), problems))
+        tracked = None if no_baseline else len(current)
+        messages.insert(0, health_message(datetime.now(timezone.utc), tracked, problems))
     # The snapshot is written before sending: if any message fails, the run fails, the workflow
     # does not commit the snapshot, and the next run sends the changes again (repeat, never lose).
     for message in messages:

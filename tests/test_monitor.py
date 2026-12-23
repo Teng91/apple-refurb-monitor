@@ -18,7 +18,9 @@ from apple_refurb_monitor import (
     chunks,
     collect,
     compare,
+    discover_categories,
     fetch,
+    fetch_category,
     health_message,
     load_state,
     categories_to_check,
@@ -125,6 +127,25 @@ class CategoryTests(unittest.TestCase):
             self.assertEqual(categories, DEFAULT_CATEGORIES)
             self.assertEqual(len(problems), 1)
             self.assertIn("改用預設分類", problems[0])
+
+
+class StorePageTests(unittest.TestCase):
+    def test_fetch_category_reads_the_category_page(self):
+        with patch("apple_refurb_monitor.fetch", return_value=page_with([tile()])) as fetch_page:
+            page = fetch_category("mac")
+        fetch_page.assert_called_once_with("https://www.apple.com/tw/shop/refurbished/mac")
+        self.assertEqual(page.products["FTESTTA/A"]["category"], "mac")
+
+    def test_fetch_category_is_none_only_when_the_page_does_not_exist(self):
+        with patch("apple_refurb_monitor.fetch", side_effect=PageNotFound("404")):
+            self.assertIsNone(fetch_category("airpods"))
+        with patch("apple_refurb_monitor.fetch", side_effect=RuntimeError("down")), self.assertRaises(RuntimeError):
+            fetch_category("mac")
+
+    def test_discover_categories_reads_the_landing_page(self):
+        with patch("apple_refurb_monitor.fetch", return_value=CategoryTests.landing) as fetch_page:
+            self.assertEqual(discover_categories(), ("mac", "ipad", "vision-pro"))
+        fetch_page.assert_called_once_with("https://www.apple.com/tw/shop/refurbished")
 
 
 class SettingsTests(unittest.TestCase):
@@ -365,10 +386,20 @@ class StateTests(unittest.TestCase):
 
     def test_broken_state_file_is_reported(self):
         self.path.parent.mkdir(parents=True)
-        for content in ("{not json", '{"products": []}', "[]"):
-            self.path.write_text(content, encoding="utf-8")
-            with self.assertRaises(ValueError):
+        no_price = json.dumps({"products": {"A": product("A"), "B": {**product("B"), "price": None}}})
+        for content, reason in (
+            (b"{not json", "不是有效的 JSON"),
+            (b"\xff\xfe{}", "不是有效的 JSON"),
+            (b'{"products": []}', "缺少商品清單"),
+            (b"[]", "缺少商品清單"),
+            (b'{"products": {"A": "text"}}', "1 項商品資料不完整，例如 A"),
+            (no_price.encode(), "1 項商品資料不完整，例如 B"),
+        ):
+            self.path.write_bytes(content)
+            with self.subTest(content), self.assertRaises(ValueError) as raised:
                 load_state(self.path)
+            self.assertIn(reason, str(raised.exception))
+            self.assertIn("請刪掉這個檔案", str(raised.exception))
 
 
 class TelegramTests(unittest.TestCase):
@@ -439,19 +470,15 @@ class RunTests(unittest.TestCase):
         self.messages = []
 
     def run_monitor(self, pages, **overrides):
-        overrides.setdefault("notify_first_run", False)
         settings = Settings(state_file=self.state, **overrides)
         with patch("apple_refurb_monitor.time.sleep"):
             return run(settings, self.messages.append, fake_fetcher(pages), discover=lambda: tuple(pages))
 
-    def test_first_run_saves_baseline_silently_when_notify_disabled(self):
+    def test_first_run_saves_baseline_and_says_it_started(self):
         self.assertEqual(self.run_monitor({"mac": [page_with([tile()])]}), 0)
         self.assertEqual(set(load_state(self.state)), {"FTESTTA/A"})
-        self.assertEqual(self.messages, [])
-
-    def test_first_run_notifies_when_enabled(self):
-        self.run_monitor({"mac": [page_with([tile()])]}, notify_first_run=True)
-        self.assertIn("已啟動", self.messages[0])
+        self.assertEqual(len(self.messages), 1)
+        self.assertIn("已啟動\n目前追蹤 1 項商品", self.messages[0])
 
     def test_first_run_with_broken_category_does_not_save_baseline_or_fail(self):
         result = self.run_monitor({"mac": [page_with([tile()])], "ipad": [RuntimeError("down")]}, health_check=True)
@@ -459,6 +486,7 @@ class RunTests(unittest.TestCase):
         self.assertFalse(self.state.exists())
         self.assertEqual(len(self.messages), 1)
         self.assertIn("這次先不建立", self.messages[0])
+        self.assertIn("目前追蹤：尚未開始", self.messages[0])
 
     def test_changes_are_saved_and_sent(self):
         save_state(self.state, {"GONE": product("GONE", "Old Mac", 1000)})
@@ -518,8 +546,10 @@ class RunTests(unittest.TestCase):
 
     def test_first_run_also_sends_requested_health(self):
         self.run_monitor({"mac": [page_with([tile()])]}, health_check=True)
-        self.assertEqual(len(self.messages), 1)
+        self.assertEqual(len(self.messages), 2)
         self.assertIn("Health", self.messages[0])
+        self.assertIn("目前追蹤：1 項商品", self.messages[0])
+        self.assertIn("已啟動", self.messages[1])
 
     def test_health_lists_category_problems_without_failing_the_run(self):
         save_state(self.state, {"FTESTTA/A": product()})
