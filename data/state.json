@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-23T12:01:10.388081+00:00",
-  "product_count": 90,
+  "checked_at": "2026-12-23T12:54:27.011452+00:00",
+  "product_count": 89,
   "products": {
     "FC654TA/A": {
       "sku": "FC654TA/A",
@@ -245,13 +245,6 @@
       "title": "Mac Studio Apple M3 Ultra 晶片配備 28 核心 CPU 與 60 核心 GPU (整修品)",
       "price": 157000,
       "url": "https://www.apple.com/tw/shop/product/fu973ta/a/Mac-Studio-Apple-M3-Ultra-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-28-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-60-%E6%A0%B8%E5%BF%83-GPU-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "mac"
-    },
-    "FU9D3TA/A": {
-      "sku": "FU9D3TA/A",
-      "title": "Mac mini Apple M4 晶片配備 10 核心 CPU 與 10 核心 GPU、乙太網路 (整修品)",
-      "price": 22900,
-      "url": "https://www.apple.com/tw/shop/product/fu9d3ta/a/Mac-mini-Apple-M4-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-10-%E6%A0%B8%E5%BF%83-GPU%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "FU9E3TA/A": {
