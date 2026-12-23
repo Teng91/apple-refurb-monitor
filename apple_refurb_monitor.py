@@ -31,10 +31,10 @@ BOOTSTRAP_MARKER = "window.REFURB_GRID_BOOTSTRAP = "
 USER_AGENT = "AppleRefurbMonitor/1.0"
 # Taiwan has no daylight saving time: a fixed UTC+8 avoids needing the tzdata package on Windows
 TAIPEI = timezone(timedelta(hours=8), "Asia/Taipei")
-# A category that suddenly parses as empty is usually an Apple page glitch, not a sell-out:
-# re-read it a few times before reporting every product in it as removed.
-EMPTY_CATEGORY_RETRIES = 2
-EMPTY_CATEGORY_RETRY_SECONDS = 20
+# Apple's servers do not always agree: one may leave out a product, or answer with an empty page,
+# while another still lists it. Re-read a category this often before reporting anything as removed.
+MISSING_PRODUCT_REREADS = 2
+MISSING_PRODUCT_REREAD_SECONDS = 20
 # Telegram's 429 answer says how long to wait; never wait longer than this per attempt.
 TELEGRAM_MAX_RETRY_SECONDS = 30
 TELEGRAM_TOKEN = re.compile(r"[A-Za-z0-9_:-]+")
@@ -214,10 +214,41 @@ def categories_to_check(
 def fetch_category(category: str) -> CategoryPage | None:
     """One category page, or None when Apple has no page for it (404)."""
     try:
-        page = fetch(f"{BASE_URL}{REFURB_PATH}/{category}")
+        # Apple caches a page for two minutes per address. The unused parameter gets past that:
+        # without it, re-reading a category would only return the same copy again.
+        page = fetch(f"{BASE_URL}{REFURB_PATH}/{category}?t={time.time_ns()}")
     except PageNotFound:
         return None
     return parse_category_page(page, category)
+
+
+def merge_reads(first: CategoryPage | None, second: CategoryPage | None) -> CategoryPage | None:
+    """Everything either read listed; the second one wins where both have the same product."""
+    if first is None or second is None:
+        return first or second
+    return CategoryPage(
+        {**first.products, **second.products},
+        max(first.skipped, second.skipped),
+        tuple(dict.fromkeys([*first.skipped_skus, *second.skipped_skus])),
+    )
+
+
+def read_category(
+    category: str, expected: set[str], fetcher: CategoryFetcher, log: Logger = print
+) -> CategoryPage | None:
+    """Read a category, and again while any of the expected SKUs is missing from it.
+
+    A product only counts as gone when none of the reads lists it.
+    """
+    page = fetcher(category)
+    for _ in range(MISSING_PRODUCT_REREADS):
+        missing = expected - ({*page.products, *page.skipped_skus} if page else set())
+        if not missing:
+            break
+        log(f"{category}: 上次的 {len(missing)} 項商品不見了，{MISSING_PRODUCT_REREAD_SECONDS} 秒後重新讀取確認")
+        time.sleep(MISSING_PRODUCT_REREAD_SECONDS)
+        page = merge_reads(page, fetcher(category))
+    return page
 
 
 @dataclass(frozen=True)
@@ -254,14 +285,8 @@ def collect(
     for category in categories:
         old_products = {sku: p for sku, p in previous.items() if p.get("category") == category}
         try:
-            page = fetcher(category)
-            # A category that suddenly reads as empty or missing is usually a passing glitch
-            for _ in range(EMPTY_CATEGORY_RETRIES):
-                if (page and page.products) or not old_products:
-                    break
-                log(f"{category}: 0 項，但上次有商品，{EMPTY_CATEGORY_RETRY_SECONDS} 秒後重新讀取")
-                time.sleep(EMPTY_CATEGORY_RETRY_SECONDS)
-                page = fetcher(category)
+            # Products already read under another category this run are not missing
+            page = read_category(category, old_products.keys() - fresh.keys(), fetcher, log)
         except Exception as exc:
             if isinstance(exc, NoProductGrid) and not old_products and category not in DEFAULT_CATEGORIES:
                 problems.append(f"{category}：頁面沒有商品資料，可能不是商品分類，已略過")
@@ -509,7 +534,7 @@ def run(
         changes = compare(previous, current)
         if current != previous:
             # Also when nothing is worth a message, e.g. a product moved to another category: a
-            # stale category makes later runs re-read the old one and report false removals.
+            # stale category makes every later run re-read the old one and may report a false removal.
             persist(current)
         messages.extend(chunks(changes))
         print(f"{len(changes)} 項變化，目前追蹤 {len(current)} 項商品")

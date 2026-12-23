@@ -43,7 +43,7 @@
 
 ### 2. 設定 GitHub
 
-1. 按右上角 **Fork**，再到你 fork 的 **Actions** 頁面按啟用（fork 預設停用 Actions）。fork 一定是公開的；想要私人 repository，改用 [github.com/new/import](https://github.com/new/import) 匯入並選 **Private**（會用到 Actions 免費分鐘數，每月約 1,500 分鐘，免費額度 2,000）。
+1. 按右上角 **Fork**，再到你 fork 的 **Actions** 頁面按啟用（fork 預設停用 Actions）。fork 一定是公開的；想要私人 repository，改用 [github.com/new/import](https://github.com/new/import) 匯入並選 **Private**（會用到 Actions 免費分鐘數，每月約 1,500–1,700 分鐘，免費額度 2,000）。
 2. **刪掉 `data/state.json`**（網頁上點開檔案 → 🗑️ → Commit）。那是原作者的商品快照，留著會收到一堆無關的變化通知。
 3. **Settings → Secrets and variables → Actions → Secrets**，新增 `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID`。
 4. **Actions → Apple Refurbished Monitor → Run workflow** 手動執行一次，應該會收到「✅ 已啟動」。勾選 `health_check` 再跑一次，可以看 Health 通知的樣子。
@@ -87,6 +87,8 @@
 想馬上測整條流程，在 Apps Script 執行 `triggerDailyHealthCheck` 即可。
 
 **同樣的變化通知收到兩次**：上一次執行在傳到一半時失敗（會另外收到「執行失敗」），下一次會把整批變化重傳一次。寧可重複也不會漏掉。
+
+**同一個商品先通知「已下架」，下一次又通知「新上架」**：可能是真的賣掉後又補貨，也可能是 Apple 的伺服器資料暫時不一致。商品不見時會先重新讀取兩次，都沒有才通知下架，所以誤報很少，但無法完全避免。
 
 **「執行失敗」說商品快照損壞**：`data/state.json` 的內容壞了，通常是手動編輯或合併衝突造成的，修好之前每次檢查都會失敗並通知。刪掉 `data/state.json`，再到 **Actions → Apple Refurbished Monitor → Run workflow** 手動執行一次，會重新建立基準資料並傳「✅ 已啟動」。損壞期間的商品變化不會補通知。
 

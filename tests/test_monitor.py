@@ -53,12 +53,16 @@ def product(sku="FTESTTA/A", title="MacBook Pro (整修品)", price=39900, categ
 
 
 def fake_fetcher(pages_by_category, calls=None):
-    """Category fetcher reading pages in order; an Exception instance is raised, None means 404."""
+    """Category fetcher reading pages in order, repeating the last one.
+
+    An Exception instance is raised, None means 404.
+    """
 
     def fetch_category(category):
         if calls is not None:
             calls.append(category)
-        page = pages_by_category[category].pop(0)
+        pages = pages_by_category[category]
+        page = pages.pop(0) if len(pages) > 1 else pages[0]
         if isinstance(page, Exception):
             raise page
         return None if page is None else parse_category_page(page, category)
@@ -133,8 +137,11 @@ class StorePageTests(unittest.TestCase):
     def test_fetch_category_reads_the_category_page(self):
         with patch("apple_refurb_monitor.fetch", return_value=page_with([tile()])) as fetch_page:
             page = fetch_category("mac")
-        fetch_page.assert_called_once_with("https://www.apple.com/tw/shop/refurbished/mac")
+            fetch_category("mac")
         self.assertEqual(page.products["FTESTTA/A"]["category"], "mac")
+        first, second = (call.args[0] for call in fetch_page.call_args_list)
+        self.assertTrue(first.startswith("https://www.apple.com/tw/shop/refurbished/mac?"))
+        self.assertNotEqual(first, second)  # the same address would return Apple's cached copy
 
     def test_fetch_category_is_none_only_when_the_page_does_not_exist(self):
         with patch("apple_refurb_monitor.fetch", side_effect=PageNotFound("404")):
@@ -222,7 +229,7 @@ class CollectTests(unittest.TestCase):
         return result, calls, sleep
 
     def test_empty_category_is_reread_when_it_had_products(self):
-        previous = {"OLD": product("OLD", "AirPods", 1, "airpods")}
+        previous = {"AIR": product("AIR", "AirPods", 1, "airpods")}
         result, calls, sleep = self.collect_with_pages(
             {"mac": [page_with([tile()])], "airpods": [page_with([]), page_with([tile(sku="AIR", title="AirPods")])]},
             previous,
@@ -240,8 +247,44 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(calls.count("airpods"), 3)
         self.assertEqual(set(result.products), {"FTESTTA/A"})
 
+    def test_product_missing_from_one_read_only_is_not_removed(self):
+        previous = {"FTESTTA/A": product(), "AIR": product("AIR")}
+        result, calls, sleep = self.collect_with_pages(
+            {"mac": [page_with([tile()]), page_with([tile(), tile(sku="AIR")])]}, previous
+        )
+        self.assertEqual(set(result.products), {"FTESTTA/A", "AIR"})
+        self.assertEqual((len(calls), sleep.call_count), (2, 1))
+
+    def test_product_missing_from_every_read_is_removed(self):
+        previous = {"FTESTTA/A": product(), "SOLD": product("SOLD")}
+        result, calls, sleep = self.collect_with_pages({"mac": [page_with([tile()])]}, previous)
+        self.assertEqual(set(result.products), {"FTESTTA/A"})
+        self.assertEqual((len(calls), sleep.call_count), (3, 2))
+
+    def test_reads_that_each_miss_something_are_combined_with_the_latest_price(self):
+        previous = {sku: product(sku) for sku in ("A", "B", "C")}
+        result, calls, _ = self.collect_with_pages(
+            {"mac": [page_with([tile(sku="A", price="100"), tile(sku="NEW")]),
+                     page_with([tile(sku="A", price="90"), tile(sku="B")]),
+                     None]},
+            previous,
+        )
+        self.assertEqual(set(result.products), {"A", "B", "NEW"})
+        self.assertEqual(result.products["A"]["price"], 90)
+        self.assertEqual(len(calls), 3)
+
+    def test_nothing_is_reread_when_no_product_is_missing(self):
+        previous = {"FTESTTA/A": product(), "HUB": product("HUB", category="accessories"), "BAD": product("BAD")}
+        _, calls, sleep = self.collect_with_pages(
+            {"mac": [page_with([tile(), tile(sku="HUB"), tile(sku="NEW"), tile(sku="BAD", price=None)])],
+             "accessories": [page_with([])]},
+            previous,
+        )
+        self.assertEqual(calls, ["mac", "accessories"])
+        sleep.assert_not_called()
+
     def test_missing_page_is_reread_when_it_had_products(self):
-        previous = {"OLD": product("OLD", "AirPods", 1, "airpods")}
+        previous = {"AIR": product("AIR", "AirPods", 1, "airpods")}
         result, calls, _ = self.collect_with_pages(
             {"mac": [page_with([tile()])], "airpods": [None, page_with([tile(sku="AIR", title="AirPods")])]},
             previous,
@@ -509,6 +552,11 @@ class RunTests(unittest.TestCase):
         self.assertEqual(self.run_monitor(moved), 0)
         self.assertEqual(self.messages, [])
         self.assertEqual(load_state(self.state)["HUB"]["category"], "accessories")
+
+    def test_product_missing_for_a_moment_sends_no_message(self):
+        save_state(self.state, {"FTESTTA/A": product(), "AIR": product("AIR")})
+        self.run_monitor({"mac": [page_with([tile()]), page_with([tile(), tile(sku="AIR")])]})
+        self.assertEqual(self.messages, [])
 
     def test_every_product_is_tracked(self):
         self.run_monitor({"mac": [page_with([tile(), tile(sku="AIR", title="MacBook Air", price="99999")])]})
