@@ -1,6 +1,6 @@
 # Apple 台灣整修品 Telegram 監控器
 
-每小時檢查一次 [Apple 台灣官方整修品商店](https://www.apple.com/tw/shop/refurbished)的全部商品，有新上架、下架、降價或漲價就傳 Telegram 通知你；每天午夜另外傳一則健康通知，讓你知道它還在運作。
+每 30 分鐘檢查一次 [Apple 台灣官方整修品商店](https://www.apple.com/tw/shop/refurbished)的全部商品，有新上架、下架、降價或漲價就傳 Telegram 通知你；每天午夜另外傳一則健康通知，讓你知道它還在運作。
 
 不需要伺服器、全部免費：Google Apps Script 負責排程，GitHub Actions 負責檢查，Telegram Bot 負責通知。
 
@@ -43,7 +43,7 @@
 
 ### 2. 設定 GitHub
 
-1. 按右上角 **Fork**，再到你 fork 的 **Actions** 頁面按啟用（fork 預設停用 Actions）。fork 一定是公開的；想要私人 repository，改用 [github.com/new/import](https://github.com/new/import) 匯入並選 **Private**（會用到 Actions 免費分鐘數，每月約 750 分鐘，免費額度 2,000）。
+1. 按右上角 **Fork**，再到你 fork 的 **Actions** 頁面按啟用（fork 預設停用 Actions）。fork 一定是公開的；想要私人 repository，改用 [github.com/new/import](https://github.com/new/import) 匯入並選 **Private**（會用到 Actions 免費分鐘數，每月約 1,500 分鐘，免費額度 2,000）。
 2. **刪掉 `data/state.json`**（網頁上點開檔案 → 🗑️ → Commit）。那是原作者的商品快照，留著會收到一堆無關的變化通知。
 3. **Settings → Secrets and variables → Actions → Secrets**，新增 `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID`。
 4. **Actions → Apple Refurbished Monitor → Run workflow** 手動執行一次，應該會收到「✅ 已啟動」。勾選 `health_check` 再跑一次，可以看 Health 通知的樣子。
@@ -56,7 +56,7 @@
 2. 建立 GitHub token：**Settings → Developer settings → Personal access tokens → Fine-grained tokens**，只選這個 repository，權限只給 **Actions: Read and write**。到期日設一年內，**並在行事曆記下到期日**：token 過期的唯一症狀是午夜不再收到 Health 通知。
 3. Apps Script 的 **專案設定 → 指令碼屬性**，新增 `GITHUB_TOKEN`，值貼上剛才的 token。
 4. 函式選單選 `triggerAppleRefurbMonitor` → **執行**，到 GitHub Actions 頁面確認多了一次執行。第一次會要求授權，看到「Google 尚未驗證這個應用程式」是正常的（腳本是你自己建的），點 **進階 → 前往（不安全）→ 允許**。
-5. 執行 `installMonitorTrigger`，建立「每小時檢查」和「每天 00:00 健康檢查」兩個觸發器。
+5. 執行 `installMonitorTrigger`，建立「每 30 分鐘檢查」和「每天 00:00 健康檢查」兩個觸發器。
 
 <details>
 <summary><code>Code.gs</code> 開頭的其他設定</summary>
@@ -64,7 +64,7 @@
 | 設定 | 預設 | 說明 |
 |---|---|---|
 | `GITHUB_REF` | `main` | 在哪個分支上執行 workflow |
-| `MONITOR_INTERVAL_HOURS` | `1` | 幾小時檢查一次（只接受 1、2、4、6、8、12） |
+| `MONITOR_INTERVAL_MINUTES` | `30` | 幾分鐘檢查一次（只接受 1、5、10、15、30；私人 repository 設得比 30 短會超過免費分鐘數） |
 | `HEALTH_HOUR` | `0` | 每天台北時間幾點傳健康通知（0–23） |
 | `DISPATCH_RETRY_DELAYS_SECONDS` | `[10, 30, 60]` | GitHub 暫時錯誤時，每次重試前等幾秒 |
 
@@ -88,13 +88,13 @@
 
 **同樣的變化通知收到兩次**：上一次執行在傳到一半時失敗（會另外收到「執行失敗」），下一次會把整批變化重傳一次。寧可重複也不會漏掉。
 
-**「執行失敗」說快照沒能 push 回 repository**：通知已經傳出去，但 `data/state.json` 沒存回去，修好之前每小時都可能重複收到同樣的變化。點訊息裡的連結看 log，常見原因是有人手動改了 `data/state.json` 造成衝突，或 repository 的 Actions 沒有寫入權限（**Settings → Actions → General → Workflow permissions**）。
+**「執行失敗」說快照沒能 push 回 repository**：通知已經傳出去，但 `data/state.json` 沒存回去，修好之前每次檢查都可能重複收到同樣的變化。點訊息裡的連結看 log，常見原因是有人手動改了 `data/state.json` 造成衝突，或 repository 的 Actions 沒有寫入權限（**Settings → Actions → General → Workflow permissions**）。
 
 **Health 通知出現「讀取失敗，沿用上次的 N 項商品」**：偶爾一次是暫時的網路問題；連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
 
 **Health 通知出現「所有分類都讀不到商品」或「讀不到整修品首頁」**：Apple 網站暫時異常，這段時間會沿用上次的資料、不會誤報下架，網站恢復後自動回到正常。連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
 
-**手動執行後一直沒收到「✅ 已啟動」，Health 通知寫「這次先不建立」**：第一次建立基準資料時有分類讀不到，下一小時會自動再試。
+**手動執行後一直沒收到「✅ 已啟動」，Health 通知寫「這次先不建立」**：第一次建立基準資料時有分類讀不到，下次檢查會自動再試。
 
 ---
 

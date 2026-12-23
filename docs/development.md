@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-  gas["Google Apps Script<br/>每小時・每天 00:00"] -->|workflow_dispatch| gha["GitHub Actions<br/>monitor.yml"]
+  gas["Google Apps Script<br/>每 30 分鐘・每天 00:00"] -->|workflow_dispatch| gha["GitHub Actions<br/>monitor.yml"]
   gha --> py["apple_refurb_monitor.py<br/>讀取各分類頁面"]
   py --> cmp{"和 data/state.json<br/>比對"}
   cmp -->|有變化| tg["Telegram 通知"]
@@ -14,7 +14,7 @@ flowchart LR
   py -->|健康檢查那一次| health["💚 Health 通知"]
 ```
 
-1. Apps Script 每小時呼叫 GitHub 的 `workflow_dispatch`，啟動 `monitor.yml`。
+1. Apps Script 每 30 分鐘呼叫 GitHub 的 `workflow_dispatch`，啟動 `monitor.yml`。
 2. `apple_refurb_monitor.py` 先讀整修品首頁找出所有分類（再加上上次快照裡出現過的分類），然後讀取各分類頁面裡的商品資料（`REFURB_GRID_BOOTSTRAP`）。全部商品都追蹤，沒有篩選。
 3. 和上一次存下來的 `data/state.json` 比對：有變化才傳 Telegram，並由 GitHub Actions 機器人把新的快照 commit 回 repository；沒變化就什麼都不做。
 4. 每天台北時間 00:00 左右，Apps Script 另外觸發一次「健康檢查」：一樣完整檢查一次商品，成功後多傳一則 Health 通知。健康檢查那一次有變化一樣會通知。
@@ -36,7 +36,7 @@ Apple 那邊的任何問題都不會讓執行失敗，其他分類照常檢查�
 | 頁面正常但突然變成 0 項（上次還有商品） | 隔 20 秒重新讀取最多兩次，還是 0 項才當作真的賣完 |
 | 所有分類都讀不到商品（整個網站掛掉、全部 404 或全部 0 項） | 視為 Apple 暫時異常：沿用上次的快照、不通知變化，不會把全部商品誤報成下架 |
 
-這些狀況不會每小時傳 Telegram：GitHub Actions 的執行仍是綠色 ✅，但會有黃色警告；午夜那次檢查時問題還在的話，Health 通知裡會用 ⚠️ 列出來。
+這些狀況不會每次檢查都傳 Telegram：GitHub Actions 的執行仍是綠色 ✅，但會有黃色警告；午夜那次檢查時問題還在的話，Health 通知裡會用 ⚠️ 列出來。
 
 第一次建立基準資料時有分類讀取失敗，這次不建立基準（同樣不報錯，只記警告），下次執行再試；否則下一次會把那個分類的商品全部誤報為新上架。
 
@@ -65,7 +65,7 @@ Apple 那邊的任何問題都不會讓執行失敗，其他分類照常檢查�
 | `data/state.json` | 最新的商品快照；有變化時由 GitHub Actions 機器人 commit。`checked_at` 是最後一次有變化的時間 |
 | `.github/workflows/monitor.yml` | GitHub Actions：執行檢查、把快照 commit 回來；`health_check` 參數決定要不要傳 Health 通知 |
 | `.github/workflows/test.yml` | GitHub Actions：推上 `.py` 檔或開 PR 時自動跑單元測試 |
-| `google_apps_script/Code.gs` | Apps Script 排程的原始碼副本：每小時觸發一次、每天午夜觸發一次健康檢查 |
+| `google_apps_script/Code.gs` | Apps Script 排程的原始碼副本：每 30 分鐘觸發一次、每天午夜觸發一次健康檢查 |
 | `docs/ai-setup.md` | 給 AI 助理照著做的設定步驟 |
 
 ## 本機測試

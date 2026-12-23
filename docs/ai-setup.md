@@ -13,7 +13,7 @@
 | 改 `Code.gs` 的 repository 名稱 | 🤖 AI | 改好、commit，給你可以直接貼上的內容 |
 | 建 fine-grained token | 👤 你 | GitHub 沒有建立這種 token 的 API |
 | Apps Script 貼程式碼、填 token、授權、裝觸發器 | 👤 你 | Google 的授權畫面一定要本人點 |
-| 確認排程有自動執行 | 🤖 AI | 一小時後用 `gh run list` 檢查 |
+| 確認排程有自動執行 | 🤖 AI | 半小時後用 `gh run list` 檢查 |
 
 ## 給 AI 助理的規則
 
@@ -117,7 +117,7 @@ gh run list --workflow monitor.yml --limit 5
 全部符合才算完成：
 
 - [ ] 使用者執行 `triggerAppleRefurbMonitor` 之後，列表裡多了一次成功的執行。
-- [ ] **大約一小時後**，沒有人手動操作，列表裡又自動多了一次執行（代表 Apps Script 的觸發器有在跑）。
+- [ ] **大約半小時後**，沒有人手動操作，列表裡又自動多了一次執行（代表 Apps Script 的觸發器有在跑）。
 - [ ] 使用者有收到「✅ 已啟動」和「💚 Health」兩則 Telegram 通知。
 - [ ] 刪掉 `~/tg_token.txt`（Token 已經存在 GitHub Secrets 了）。
 

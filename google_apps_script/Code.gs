@@ -1,7 +1,8 @@
 const GITHUB_REPOSITORY = 'Teng91/apple-refurb-monitor';
 const GITHUB_WORKFLOW = 'monitor.yml';
 const GITHUB_REF = 'main';
-const MONITOR_INTERVAL_HOURS = 1;
+// Minutes between checks. Apps Script only accepts 1, 5, 10, 15 or 30.
+const MONITOR_INTERVAL_MINUTES = 30;
 // Daily health notice at this hour, Taipei time (Apps Script fires within about 15 minutes of it).
 const HEALTH_HOUR = 0;
 // Wait this long before each retry when GitHub answers 5xx/429 or the request fails outright.
@@ -38,7 +39,7 @@ function dispatchMonitor_(healthCheck) {
   };
 
   // GitHub sometimes answers 5xx (or the connection drops) for a moment. Without retrying,
-  // that one error skips the hour, and for the once-a-day health check, the whole day.
+  // that one error skips the check, and for the once-a-day health check, the whole day.
   let lastError = '';
   for (let attempt = 1; attempt <= DISPATCH_RETRY_DELAYS_SECONDS.length + 1; attempt++) {
     let status;
@@ -73,14 +74,14 @@ function isRetryableStatus_(status) {
 }
 
 /**
- * Install exactly one monitor trigger (every MONITOR_INTERVAL_HOURS hours) and one daily
+ * Install exactly one monitor trigger (every MONITOR_INTERVAL_MINUTES minutes) and one daily
  * health trigger (HEALTH_HOUR, Taipei time). Safe to run again: old triggers are removed first.
  */
 function installMonitorTrigger() {
   removeMonitorTriggers();
   ScriptApp.newTrigger('triggerAppleRefurbMonitor')
       .timeBased()
-      .everyHours(MONITOR_INTERVAL_HOURS)
+      .everyMinutes(MONITOR_INTERVAL_MINUTES)
       .create();
   ScriptApp.newTrigger('triggerDailyHealthCheck')
       .timeBased()
@@ -89,8 +90,8 @@ function installMonitorTrigger() {
       .nearMinute(0)
       .everyDays(1)
       .create();
-  console.log('Triggers installed: monitor every ' + MONITOR_INTERVAL_HOURS
-      + ' hour(s), health check daily at ' + HEALTH_HOUR + ':00 Asia/Taipei.');
+  console.log('Triggers installed: monitor every ' + MONITOR_INTERVAL_MINUTES
+      + ' minutes, health check daily at ' + HEALTH_HOUR + ':00 Asia/Taipei.');
 }
 
 /** Remove this project's monitor and daily health triggers. */

@@ -477,7 +477,7 @@ def run(
     if settings.health_check:
         # Daily health notice (Apps Script dispatches it around midnight Taipei time).
         # It proves the whole chain still works; problems on Apple's side, which never fail
-        # the run, are listed here once a day instead of in an error message every hour.
+        # the run, are listed here once a day instead of in an error message every run.
         notify(health_message(datetime.now(timezone.utc), len(current), problems))
         print("已傳送 Health 通知")
     return 0
