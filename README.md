@@ -11,7 +11,7 @@
 | 通知 | 什麼時候 |
 |---|---|
 | 🍎 整修品更新 | 有新上架、下架、降價或漲價時，同一次的變化彙總在一起；變化很多時會分成幾則，後面的標題有「（續）」 |
-| 💚 Health | 每天台北時間 00:00 左右，附上目前追蹤幾項商品；Apple 網站有讀取異常會用 ⚠️ 列出來 |
+| 💚 Health | 每天台北時間 00:00 左右，附上目前追蹤幾項商品；Apple 網站的讀取異常或商品資料不完整會用 ⚠️ 列出來 |
 | ⚠️ 執行失敗 | 只有我們這邊的問題才會報錯：`data/state.json` 損壞、Telegram 傳不出去，或通知已傳出但快照沒能存回 repository。Apple 網站讀不到、分類被拿掉都**不會**報錯 |
 | ✅ 已啟動 | 第一次執行、建立基準資料時 |
 
@@ -81,18 +81,22 @@
 **午夜沒收到 Health 通知**：到 GitHub 的 **Actions** 頁面看 00:00 左右有沒有執行。
 
 - **沒有執行**：到 Apps Script 的「執行項目」看錯誤，最常見是 `GITHUB_TOKEN` 過期（401），重新產生後更新指令碼屬性。
-- **有，但失敗**：點進那次執行看 log。Telegram 傳不出去時，log 會寫 Telegram 給的原因，例如 `chat not found`（Chat ID 錯，或群組少了負號）、`bot was blocked by the user`（Bot 被封鎖）、`Unauthorized`（Bot Token 錯或被撤銷）。
+- **有，但失敗**：點進那次執行看 log。Telegram 傳不出去時，log 會寫 Telegram 給的原因，例如 `chat not found`（Chat ID 錯，或群組少了負號）、`bot was blocked by the user`（Bot 被封鎖）、`Unauthorized`（Bot Token 錯或被撤銷）。寫「TELEGRAM_BOT_TOKEN 格式不對」的話，是貼上時多了空白或其他字元，重新貼一次。
 - **有，而且成功**：檢查兩個 Telegram Secrets、Bot 有沒有被封鎖；群組的話確認 Chat ID 有負號、Bot 還在群組裡。
 
 想馬上測整條流程，在 Apps Script 執行 `triggerDailyHealthCheck` 即可。
 
 **同樣的變化通知收到兩次**：上一次執行在傳到一半時失敗（會另外收到「執行失敗」），下一次會把整批變化重傳一次。寧可重複也不會漏掉。
 
-**「執行失敗」說快照沒能 push 回 repository**：通知已經傳出去，但 `data/state.json` 沒存回去，修好之前每次檢查都可能重複收到同樣的變化。點訊息裡的連結看 log，常見原因是有人手動改了 `data/state.json` 造成衝突，或 repository 的 Actions 沒有寫入權限（**Settings → Actions → General → Workflow permissions**）。
+**「執行失敗」說快照沒能 push 回 repository**：通知已經傳出去，但 `data/state.json` 沒存回去，修好之前每次檢查都可能重複收到同樣的變化。點訊息裡的連結看 log，常見原因是有人在執行期間手動改了 `data/state.json` 造成衝突，或 `main` 分支設了保護規則（**Settings → Rules** 或 **Branches**），不讓機器人直接 push。
 
 **Health 通知出現「讀取失敗，沿用上次的 N 項商品」**：偶爾一次是暫時的網路問題；連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
 
 **Health 通知出現「所有分類都讀不到商品」或「讀不到整修品首頁」**：Apple 網站暫時異常，這段時間會沿用上次的資料、不會誤報下架，網站恢復後自動回到正常。連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
+
+**Health 通知出現「商品資料不完整」**：Apple 頁面上有商品暫時缺價格之類的資料。原本就在追蹤的會沿用上次的資料，不會誤報下架；新商品等資料補齊後才會通知。
+
+**Health 通知出現「可能不是商品分類，已略過」**：Apple 在整修品首頁放了不是商品分類的連結，不影響其他分類的檢查，可以忽略。
 
 **手動執行後一直沒收到「✅ 已啟動」，Health 通知寫「這次先不建立」**：第一次建立基準資料時有分類讀不到，下次檢查會自動再試。
 

@@ -24,7 +24,7 @@ from apple_refurb_monitor import (
     categories_to_check,
     main,
     parse_categories,
-    parse_products,
+    parse_category_page,
     run,
     save_state,
     telegram_send,
@@ -45,7 +45,9 @@ def tile(sku="FTESTTA/A", title="MacBook Pro (整修品)", price="39900.00"):
 
 
 def product(sku="FTESTTA/A", title="MacBook Pro (整修品)", price=39900, category="mac"):
-    return {"sku": sku, "title": title, "price": price, "url": "u", "category": category}
+    # Same URL as tile(), so product() equals what is parsed from tile()
+    url = "https://www.apple.com/tw/shop/product/ftestta/a/test"
+    return {"sku": sku, "title": title, "price": price, "url": url, "category": category}
 
 
 def fake_fetcher(pages_by_category, calls=None):
@@ -57,7 +59,7 @@ def fake_fetcher(pages_by_category, calls=None):
         page = pages_by_category[category].pop(0)
         if isinstance(page, Exception):
             raise page
-        return None if page is None else parse_products(page, category, log=lambda _: None)
+        return None if page is None else parse_category_page(page, category)
 
     return fetch_category
 
@@ -73,32 +75,29 @@ def response(payload):
 
 
 class ParseTests(unittest.TestCase):
-    def test_parse_products(self):
-        products = parse_products(page_with([tile()]), "mac")
+    def test_parse_category_page(self):
+        products = parse_category_page(page_with([tile()]), "mac").products
         self.assertEqual(products["FTESTTA/A"]["price"], 39900)
         self.assertEqual(products["FTESTTA/A"]["url"], "https://www.apple.com/tw/shop/product/ftestta/a/test")
 
     def test_legitimate_empty_category(self):
         empty_page = f"<script>{BOOTSTRAP_MARKER}{json.dumps({'tiles': None})};</script>"
-        self.assertEqual(parse_products(empty_page, "airpods"), {})
+        self.assertEqual(parse_category_page(empty_page, "airpods").products, {})
 
-    def test_skipped_tiles_are_logged_through_the_given_logger(self):
-        logs = []
-        broken = {"partNumber": "BAD", "price": None}
-        with patch("apple_refurb_monitor.fetch", return_value=page_with([tile(), broken])):
-            collect(("mac",), log=logs.append)
-        self.assertIn("mac: 略過 1 個格式不符的商品", logs)
+    def test_missing_or_odd_tiles_is_a_format_change_not_an_empty_category(self):
+        for payload in ({"items": []}, {"tiles": {}}):
+            with self.assertRaises(ValueError):
+                parse_category_page(f"<script>{BOOTSTRAP_MARKER}{json.dumps(payload)};</script>", "mac")
 
     def test_one_malformed_tile_is_skipped_not_the_whole_category(self):
         broken = {"partNumber": "BAD", "title": "Broken", "productDetailsUrl": "/x", "price": None}
-        logs = []
-        products = parse_products(page_with([tile(), broken, "not a dict"]), "mac", log=logs.append)
-        self.assertEqual(set(products), {"FTESTTA/A"})
-        self.assertIn("略過 2 個", logs[0])
+        page = parse_category_page(page_with([tile(), broken, "not a dict"]), "mac")
+        self.assertEqual(set(page.products), {"FTESTTA/A"})
+        self.assertEqual((page.skipped, page.skipped_skus), (2, ("BAD",)))
 
     def test_every_tile_malformed_is_a_format_change(self):
         with self.assertRaises(ValueError):
-            parse_products(page_with([{"partNumber": "X", "price": {"currentPrice": {"raw_amount": "n/a"}}}]), "mac")
+            parse_category_page(page_with([tile(price="n/a")]), "mac")
 
 
 class CategoryTests(unittest.TestCase):
@@ -274,6 +273,29 @@ class CollectTests(unittest.TestCase):
         self.assertIn("OLDIPAD", result.products)
         self.assertIn("REFURB_GRID_BOOTSTRAP", result.problems[0])
 
+    def test_product_with_incomplete_data_keeps_its_previous_data(self):
+        previous = {"FTESTTA/A": product(), "NOPRICE": product("NOPRICE", "iMac", 500), "SOLD": product("SOLD")}
+        result, _, _ = self.collect_with_pages(
+            {"mac": [page_with([tile(), tile(sku="NOPRICE", price=None), tile(sku="NEW", price=None)])]}, previous
+        )
+        self.assertEqual(set(result.products), {"FTESTTA/A", "NOPRICE"})
+        self.assertEqual(result.products["NOPRICE"], previous["NOPRICE"])
+        self.assertEqual(result.failed, ())
+        self.assertIn("mac：2 個商品資料不完整", result.problems[0])
+
+    def test_unknown_page_without_product_data_does_not_count_as_failed(self):
+        no_grid = "<html>常見問題</html>"
+        result, _, _ = self.collect_with_pages({"mac": [page_with([tile()])], "faq": [no_grid]})
+        self.assertEqual(result.failed, ())
+        self.assertIn("faq：頁面沒有商品資料", result.problems[0])
+        # A known category, or one that had products, really is unreadable
+        result, _, _ = self.collect_with_pages({"mac": [page_with([tile()])], "ipad": [no_grid]})
+        self.assertEqual(result.failed, ("ipad",))
+        previous = {"V": product("V", "Vision Pro", 1, "vision-pro")}
+        result, _, _ = self.collect_with_pages({"mac": [page_with([tile()])], "vision-pro": [no_grid]}, previous)
+        self.assertEqual(result.failed, ("vision-pro",))
+        self.assertIn("V", result.products)
+
     def test_product_listed_in_two_categories_is_one_product_from_the_first(self):
         result, _, _ = self.collect_with_pages(
             {"homepod": [page_with([tile(sku="DUP", title="Cable")])],
@@ -357,6 +379,14 @@ class TelegramTests(unittest.TestCase):
             telegram_send("hi", TelegramConfig())
         self.assertIn("TELEGRAM_BOT_TOKEN", str(raised.exception))
 
+    def test_malformed_token_is_reported_without_printing_it(self):
+        for token in ("123:SECRET PART", "123:SECRET\nPART", "123:SECRET\u3000PART", "<123:SECRET>"):
+            with patch("apple_refurb_monitor.urlopen") as opener, self.assertRaises(RuntimeError) as raised:
+                telegram_send("hi", TelegramConfig(token, "chat"))
+            opener.assert_not_called()
+            self.assertIn("TELEGRAM_BOT_TOKEN 格式不對", str(raised.exception))
+            self.assertNotIn("SECRET", str(raised.exception))
+
     def test_sends_message(self):
         with patch("apple_refurb_monitor.urlopen", return_value=response({"ok": True})) as opener:
             telegram_send("hi", self.config)
@@ -388,7 +418,8 @@ class TelegramTests(unittest.TestCase):
 
     def test_odd_retry_after_falls_back_to_normal_backoff(self):
         limited = http_error(429, b'{"ok":false,"parameters":{"retry_after":"soon"}}')
-        with patch("apple_refurb_monitor.urlopen", side_effect=[limited, response({"ok": True})]),              patch("apple_refurb_monitor.time.sleep") as sleep:
+        with patch("apple_refurb_monitor.urlopen", side_effect=[limited, response({"ok": True})]), \
+             patch("apple_refurb_monitor.time.sleep") as sleep:
             telegram_send("hi", self.config)
         sleep.assert_called_once_with(1)
 
@@ -443,6 +474,14 @@ class RunTests(unittest.TestCase):
         self.assertEqual(self.messages, [])
         self.assertEqual(self.state.read_text(encoding="utf-8"), before)
 
+    def test_product_moved_to_another_category_is_saved_without_a_message(self):
+        save_state(self.state, {"FTESTTA/A": product(), "HUB": product("HUB", "Hub", 100, "homepod")})
+        moved = {"mac": [page_with([tile()])], "homepod": [page_with([])] * 3,
+                 "accessories": [page_with([tile(sku="HUB", title="Hub", price="100")])]}
+        self.assertEqual(self.run_monitor(moved), 0)
+        self.assertEqual(self.messages, [])
+        self.assertEqual(load_state(self.state)["HUB"]["category"], "accessories")
+
     def test_every_product_is_tracked(self):
         self.run_monitor({"mac": [page_with([tile(), tile(sku="AIR", title="MacBook Air", price="99999")])]})
         self.assertEqual(set(load_state(self.state)), {"FTESTTA/A", "AIR"})
@@ -469,6 +508,14 @@ class RunTests(unittest.TestCase):
         self.assertIn("目前追蹤：1 項商品", self.messages[0])
         self.assertIn("（台北）", self.messages[0])
 
+    def test_health_is_sent_before_the_changes(self):
+        # A failing Health message must not make already sent changes go out again next time
+        save_state(self.state, {"GONE": product("GONE")})
+        self.run_monitor({"mac": [page_with([tile()])]}, health_check=True)
+        self.assertEqual(len(self.messages), 2)
+        self.assertIn("Health", self.messages[0])
+        self.assertIn("整修品更新", self.messages[1])
+
     def test_first_run_also_sends_requested_health(self):
         self.run_monitor({"mac": [page_with([tile()])]}, health_check=True)
         self.assertEqual(len(self.messages), 1)
@@ -483,7 +530,7 @@ class RunTests(unittest.TestCase):
         self.assertIn("⚠️ ipad：讀取失敗", self.messages[0])
         self.assertNotIn("本次商品檢查成功", self.messages[0])
 
-    def test_category_problems_alone_send_no_hourly_message(self):
+    def test_category_problems_alone_send_no_message(self):
         save_state(self.state, {"FTESTTA/A": product()})
         self.assertEqual(self.run_monitor({"mac": [page_with([tile()])], "ipad": [RuntimeError("down")]}), 0)
         self.assertEqual(self.messages, [])

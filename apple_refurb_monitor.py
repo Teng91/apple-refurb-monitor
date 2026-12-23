@@ -21,7 +21,8 @@ from urllib.request import Request, urlopen
 BASE_URL = "https://www.apple.com"
 REFURB_PATH = "/tw/shop/refurbished"
 # Categories are read from the refurbished landing page every run, so new ones are picked up
-# and removed ones drop out. These are only used when the landing page cannot be read.
+# and removed ones drop out. These are used when the landing page cannot be read, and as the
+# categories a new installation must be able to read before its baseline is saved.
 DEFAULT_CATEGORIES = ("mac", "ipad", "homepod", "appletv", "accessories")
 # Links on the landing page that are not product categories
 NON_CATEGORY_PAGES = frozenset({"about"})
@@ -36,11 +37,12 @@ EMPTY_CATEGORY_RETRIES = 2
 EMPTY_CATEGORY_RETRY_SECONDS = 20
 # Telegram's 429 answer says how long to wait; never wait longer than this per attempt.
 TELEGRAM_MAX_RETRY_SECONDS = 30
+TELEGRAM_TOKEN = re.compile(r"[A-Za-z0-9_:-]+")
 
 Product = dict[str, Any]
 Products = dict[str, Product]
 Notifier = Callable[[str], None]
-CategoryFetcher = Callable[[str], "Products | None"]
+CategoryFetcher = Callable[[str], "CategoryPage | None"]
 Logger = Callable[[str], None]
 CategoryDiscoverer = Callable[[], "tuple[str, ...]"]
 
@@ -89,6 +91,18 @@ class PageNotFound(RuntimeError):
     """The page answered 404: retrying will not help."""
 
 
+class NoProductGrid(ValueError):
+    """The page has no product data at all: a changed format, or not a category page."""
+
+
+@dataclass(frozen=True)
+class CategoryPage:
+    products: Products
+    # Tiles that could not be parsed: how many, and the SKUs of those that at least had one
+    skipped: int = 0
+    skipped_skus: tuple[str, ...] = ()
+
+
 def fetch(url: str, attempts: int = 3) -> str:
     error: Exception | None = None
     for attempt in range(attempts):
@@ -113,13 +127,14 @@ def fetch(url: str, attempts: int = 3) -> str:
 def parse_bootstrap(page: str) -> dict[str, Any]:
     start = page.find(BOOTSTRAP_MARKER)
     if start < 0:
-        raise ValueError("找不到 REFURB_GRID_BOOTSTRAP，Apple 頁面結構可能已變更")
+        raise NoProductGrid("找不到 REFURB_GRID_BOOTSTRAP，Apple 頁面結構可能已變更")
     start += len(BOOTSTRAP_MARKER)
     payload, _ = json.JSONDecoder().raw_decode(page[start:].lstrip())
     if not isinstance(payload, dict):
         raise ValueError("Apple 商品資料格式不符")
-    if payload.get("tiles") is not None and not isinstance(payload.get("tiles"), list):
-        raise ValueError("Apple 商品資料缺少 tiles")
+    # An empty category has "tiles": null; without the key at all the format has changed
+    if "tiles" not in payload or not isinstance(payload["tiles"], (list, type(None))):
+        raise ValueError("Apple 商品資料的 tiles 缺少或格式不符，Apple 頁面結構可能已變更")
     return payload
 
 
@@ -127,10 +142,14 @@ def _as_dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def tile_sku(tile: Any) -> str:
+    return str(_as_dict(tile).get("partNumber") or "").strip().upper()
+
+
 def parse_tile(tile: Any, category: str) -> Product | None:
     """One product, or None when the tile is missing a field we need."""
     tile = _as_dict(tile)
-    sku = str(tile.get("partNumber") or "").strip().upper()
+    sku = tile_sku(tile)
     title = " ".join(str(tile.get("title") or "").split())
     raw_price = _as_dict(_as_dict(tile.get("price")).get("currentPrice")).get("raw_amount")
     path = str(tile.get("productDetailsUrl") or "").split("?", 1)[0]
@@ -143,20 +162,20 @@ def parse_tile(tile: Any, category: str) -> Product | None:
     return {"sku": sku, "title": title, "price": price, "url": urljoin(BASE_URL, path), "category": category}
 
 
-def parse_products(page: str, category: str, log: Logger = print) -> Products:
-    tiles = parse_bootstrap(page).get("tiles") or []
+def parse_category_page(page: str, category: str) -> CategoryPage:
+    tiles = parse_bootstrap(page)["tiles"] or []
     products: Products = {}
+    broken: list[Any] = []
     for tile in tiles:
         product = parse_tile(tile, category)
-        if product is not None:
+        if product is None:
+            broken.append(tile)
+        else:
             products[product["sku"]] = product
     if tiles and not products:
         # Every single tile broken means Apple changed the format, not that the category is empty
         raise ValueError(f"{len(tiles)} 個商品都無法解析，Apple 頁面結構可能已變更")
-    skipped = len(tiles) - len(products)
-    if skipped:
-        log(f"{category}: 略過 {skipped} 個格式不符的商品")
-    return products
+    return CategoryPage(products, len(broken), tuple(sku for sku in map(tile_sku, broken) if sku))
 
 
 def parse_categories(page: str) -> tuple[str, ...]:
@@ -194,13 +213,13 @@ def categories_to_check(
     return categories, tuple(problems)
 
 
-def fetch_category(category: str, log: Logger = print) -> Products | None:
-    """Products of one category page, or None when Apple has no page for it (404)."""
+def fetch_category(category: str) -> CategoryPage | None:
+    """One category page, or None when Apple has no page for it (404)."""
     try:
         page = fetch(f"{BASE_URL}{REFURB_PATH}/{category}")
     except PageNotFound:
         return None
-    return parse_products(page, category, log)
+    return parse_category_page(page, category)
 
 
 @dataclass(frozen=True)
@@ -214,7 +233,7 @@ class CollectResult:
 def collect(
     categories: tuple[str, ...],
     previous: Products | None = None,
-    fetcher: CategoryFetcher | None = None,
+    fetcher: CategoryFetcher = fetch_category,
     log: Logger = print,
 ) -> CollectResult:
     """Read every category; problems on Apple's side never fail the run.
@@ -222,40 +241,48 @@ def collect(
     - Apple removed the page (404): the category counts as empty, e.g. AirPods in November 2026.
     - Any other error (network, page format): its products from the previous run are kept,
       so nothing is reported as removed or added because of it.
+    - A listed product whose data is incomplete (e.g. no price): kept from the previous run too.
+    - A page without product data that is not a known category and never had products: probably
+      an information page linked from the landing page, so it does not count as failed.
     - Not a single product found anywhere: almost certainly an Apple outage, not a sell-out,
       so the previous run's products are kept as they are.
     Problems are returned for the daily Health notice instead of being raised.
     """
-    fetch_one = fetcher or (lambda category: fetch_category(category, log))
     previous = previous or {}
     fresh: Products = {}
-    kept: Products = {}  # previous run's products of categories that could not be read
+    kept: Products = {}  # previous run's products of categories or tiles that could not be read
     problems: list[str] = []
     failed: list[str] = []
     for category in categories:
         old_products = {sku: p for sku, p in previous.items() if p.get("category") == category}
         try:
-            category_products = fetch_one(category)
+            page = fetcher(category)
             # A category that suddenly reads as empty or missing is usually a passing glitch
             for _ in range(EMPTY_CATEGORY_RETRIES):
-                if category_products or not old_products:
+                if (page and page.products) or not old_products:
                     break
                 log(f"{category}: 0 項，但上次有商品，{EMPTY_CATEGORY_RETRY_SECONDS} 秒後重新讀取")
                 time.sleep(EMPTY_CATEGORY_RETRY_SECONDS)
-                category_products = fetch_one(category)
+                page = fetcher(category)
         except Exception as exc:
+            if isinstance(exc, NoProductGrid) and not old_products and category not in DEFAULT_CATEGORIES:
+                problems.append(f"{category}：頁面沒有商品資料，可能不是商品分類，已略過")
+                continue
             problems.append(f"{category}：讀取失敗，沿用上次的 {len(old_products)} 項商品（{str(exc)[:200]}）")
             failed.append(category)
             kept.update(old_products)
             continue
-        if category_products is None:
+        if page is None:
             log(f"{category}: Apple 沒有這個分類的頁面（404），當作 0 項")
             continue
-        log(f"{category}: {len(category_products)} 項")
+        log(f"{category}: {len(page.products)} 項")
+        if page.skipped:
+            problems.append(f"{category}：{page.skipped} 個商品資料不完整，已略過（上次有的沿用上次資料）")
+            kept.update({sku: previous[sku] for sku in page.skipped_skus if sku in previous})
         # Apple lists some products in two categories (e.g. a HomePod accessory under both
         # homepod and accessories). Keyed by SKU it is still one product, notified once; its
         # stored category is the first one read, so the landing page's order decides it.
-        for sku, product in category_products.items():
+        for sku, product in page.products.items():
             fresh.setdefault(sku, product)
     if not fresh and previous:
         problems.append("所有分類都讀不到商品，可能是 Apple 網站暫時異常，這次沿用上次的資料、不通知變化")
@@ -388,6 +415,9 @@ def _telegram_error(exc: HTTPError) -> tuple[str, Any]:
 def telegram_send(text: str, config: TelegramConfig, attempts: int = 3) -> None:
     if not config.token or not config.chat_id:
         raise RuntimeError("缺少 TELEGRAM_BOT_TOKEN 或 TELEGRAM_CHAT_ID")
+    if not TELEGRAM_TOKEN.fullmatch(config.token):
+        # Checked here because urlopen's own error would print the URL, token included
+        raise RuntimeError("TELEGRAM_BOT_TOKEN 格式不對（中間有空白或其他多餘的字元），請重新貼上")
     endpoint = f"https://api.telegram.org/bot{config.token}/sendMessage"
     body = json.dumps({"chat_id": config.chat_id, "text": text, "disable_web_page_preview": True}).encode()
     error = ""
@@ -436,7 +466,7 @@ def report_failure(message: str, notify: Notifier) -> int:
 def run(
     settings: Settings,
     notify: Notifier,
-    fetcher: CategoryFetcher | None = None,
+    fetcher: CategoryFetcher = fetch_category,
     discover: CategoryDiscoverer = discover_categories,
 ) -> int:
     def persist(products: Products) -> None:
@@ -450,6 +480,7 @@ def run(
     result = collect(categories, previous, fetcher)
     problems = [*discovery_problems, *result.problems]
     current = result.products
+    messages: list[str] = []
 
     if previous is None and (result.failed or not current):
         # A baseline without these categories would report all their products as new next time
@@ -458,18 +489,15 @@ def run(
         persist(current)
         print(f"建立基準資料，共 {len(current)} 項")
         if settings.notify_first_run:
-            notify(f"✅ Apple 整修品監控已啟動\n目前追蹤 {len(current)} 項商品。")
+            messages.append(f"✅ Apple 整修品監控已啟動\n目前追蹤 {len(current)} 項商品。")
     else:
         changes = compare(previous, current)
-        if changes:
-            # Saved before sending: if a later message fails, the run fails, the workflow does not
-            # commit the snapshot, and the next run sends every message again (repeat, never lose).
+        if current != previous:
+            # Also when nothing is worth a message, e.g. a product moved to another category: a
+            # stale category makes later runs re-read the old one and report false removals.
             persist(current)
-            for message in chunks(changes):
-                notify(message)
-            print(f"已通知 {len(changes)} 項變化")
-        else:
-            print(f"沒有變化，目前追蹤 {len(current)} 項商品")
+        messages.extend(chunks(changes))
+        print(f"{len(changes)} 項變化，目前追蹤 {len(current)} 項商品")
 
     for problem in problems:
         # GitHub Actions shows ::warning:: lines as yellow annotations on a green run
@@ -478,8 +506,14 @@ def run(
         # Daily health notice (Apps Script dispatches it around midnight Taipei time).
         # It proves the whole chain still works; problems on Apple's side, which never fail
         # the run, are listed here once a day instead of in an error message every run.
-        notify(health_message(datetime.now(timezone.utc), len(current), problems))
-        print("已傳送 Health 通知")
+        # Sent first: if it failed after the changes were sent, they would all be sent again.
+        messages.insert(0, health_message(datetime.now(timezone.utc), len(current), problems))
+    # The snapshot is written before sending: if any message fails, the run fails, the workflow
+    # does not commit the snapshot, and the next run sends the changes again (repeat, never lose).
+    for message in messages:
+        notify(message)
+    if messages:
+        print(f"已傳送 {len(messages)} 則通知")
     return 0
 
 
