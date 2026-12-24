@@ -48,7 +48,7 @@
 3. **Settings → Secrets and variables → Actions → Secrets**，新增 `TELEGRAM_BOT_TOKEN` 與 `TELEGRAM_CHAT_ID`。
 4. **Actions → Apple Refurbished Monitor → Run workflow** 手動執行一次，應該會收到「✅ 已啟動」。勾選 `health_check` 再跑一次，可以看 Health 通知的樣子。
 
-> **之後不要按「Sync fork」**：會把原作者的 `data/state.json` 帶回來。要更新程式，手動複製 `apple_refurb_monitor.py`（和有改到的 `.github/workflows/`、`Code.gs`）就好。不小心同步了，就再刪一次 `data/state.json` 並手動執行一次。
+> **之後不要按「Sync fork」**：會把原作者的 `data/state.json` 帶回來。新版本和更新內容發布在 [Releases](https://github.com/Teng91/apple-refurb-monitor/releases)；要更新程式，手動複製 `apple_refurb_monitor.py`（和有改到的 `.github/workflows/`、`Code.gs`）就好。不小心同步了，就再刪一次 `data/state.json` 並手動執行一次。
 
 ### 3. 設定 Google Apps Script 排程
 
@@ -74,7 +74,7 @@
 
 ## 追蹤哪些商品
 
-整修品商店的**全部商品**都會追蹤，沒有篩選。每次執行會先讀[整修品首頁](https://www.apple.com/tw/shop/refurbished)找出所有分類，所以 Apple 新增分類會自動加入，拿掉的分類會自動不再檢查（裡面的商品會通知一次「已下架」）。
+整修品商店的**全部商品**都會追蹤，沒有篩選。每次執行會先讀[整修品首頁](https://www.apple.com/tw/shop/refurbished)找出所有分類，所以 Apple 新增分類會自動加入，拿掉的分類會自動不再檢查（裡面的商品會通知一次「已下架」）。例外是原本有 10 項以上商品的分類突然全空：通常是 Apple 網站異常，所以會先沿用上次的資料，見[疑難排解](#疑難排解)。
 
 ## 疑難排解
 
@@ -98,11 +98,13 @@
 
 **Health 通知出現「所有分類都讀不到商品」或「讀不到整修品首頁」**：Apple 網站暫時異常，這段時間會沿用上次的資料、不會誤報下架，網站恢復後自動回到正常。連續幾天都有，可能是 Apple 改了頁面結構，需要更新程式。
 
+**Health 通知出現「N 項商品一次全部消失」**：原本有 10 項以上商品的分類突然變成 0 項，幾乎都是 Apple 網站異常，所以先沿用上次的資料、不通知下架，網站恢復後自動回到正常。如果到 Apple 網站上看，那個分類真的已經清空或被拿掉，就刪掉 `data/state.json` 再手動執行一次，重新建立基準資料。
+
 **Health 通知出現「商品資料不完整」**：Apple 頁面上有商品暫時缺價格之類的資料。原本就在追蹤的會沿用上次的資料，不會誤報下架；新商品等資料補齊後才會通知。
 
 **Health 通知出現「可能不是商品分類，已略過」**：Apple 在整修品首頁放了不是商品分類的連結，不影響其他分類的檢查，可以忽略。
 
-**手動執行後一直沒收到「✅ 已啟動」，Health 通知寫「這次先不建立」**：第一次建立基準資料時有分類讀不到，下次檢查會自動再試。
+**手動執行後一直沒收到「✅ 已啟動」，Health 通知寫「這次先不建立」**：第一次建立基準資料時有分類讀不到，或完全沒有讀到商品，下次檢查會自動再試。
 
 ---
 

@@ -15,6 +15,9 @@ permissions:
 concurrency:
   group: apple-refurb-monitor
   cancel-in-progress: false
+  # By default a newly queued run cancels the one already waiting, which could be the daily
+  # health check when Apple is slow and the check interval is short.
+  queue: max
 
 jobs:
   monitor:
@@ -39,6 +42,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           HEALTH_CHECK: ${{ inputs.health_check }}
+          # Write the log line by line: otherwise a run stopped by the timeout leaves an empty log
+          PYTHONUNBUFFERED: "1"
         run: python apple_refurb_monitor.py
 
       - name: Persist latest product snapshot

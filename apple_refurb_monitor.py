@@ -28,13 +28,16 @@ DEFAULT_CATEGORIES = ("mac", "ipad", "homepod", "appletv", "accessories")
 NON_CATEGORY_PAGES = frozenset({"about"})
 CATEGORY_LINK = re.compile(r'href="' + REFURB_PATH + r'/([a-z0-9-]+)"')
 BOOTSTRAP_MARKER = "window.REFURB_GRID_BOOTSTRAP = "
-USER_AGENT = "AppleRefurbMonitor/1.0"
+USER_AGENT = "AppleRefurbMonitor"
 # Taiwan has no daylight saving time: a fixed UTC+8 avoids needing the tzdata package on Windows
 TAIPEI = timezone(timedelta(hours=8), "Asia/Taipei")
 # Apple's servers do not always agree: one may leave out a product, or answer with an empty page,
 # while another still lists it. Re-read a category this often before reporting anything as removed.
 MISSING_PRODUCT_REREADS = 2
 MISSING_PRODUCT_REREAD_SECONDS = 20
+# A category with at least this many products never sold out all at once (the most that ever
+# disappeared in one run is 7), so when it is suddenly empty the page is wrong, not the stock.
+SUDDENLY_EMPTY_MIN_PRODUCTS = 10
 # Telegram's 429 answer says how long to wait; never wait longer than this per attempt.
 TELEGRAM_MAX_RETRY_SECONDS = 30
 TELEGRAM_TOKEN = re.compile(r"[A-Za-z0-9_:-]+")
@@ -153,7 +156,7 @@ def parse_tile(tile: Any, category: str) -> Product | None:
     path = str(tile.get("productDetailsUrl") or "").split("?", 1)[0]
     try:
         price = int(float(raw_price))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):  # OverflowError: an infinite price
         return None
     if not sku or not title or not path:
         return None
@@ -275,6 +278,8 @@ def collect(
     - Apple removed the page (404): the category counts as empty, e.g. AirPods in November 2026.
     - Any other error (network, page format): its products from the previous run are kept,
       so nothing is reported as removed or added because of it.
+    - A category that had many products suddenly has none (empty page or 404): kept as well. The
+      check for the whole store below does not cover this, as nearly all products are Macs.
     - A listed product whose data is incomplete (e.g. no price): kept from the previous run too.
     - A page without product data that is not a known category and never had products: probably
       an information page linked from the landing page, so it does not count as failed.
@@ -303,6 +308,12 @@ def collect(
         if unconfirmed:
             problems.append(f"{category}：重新讀取失敗，{len(unconfirmed)} 項不見的商品先沿用上次資料，下次再確認")
             kept.update({sku: old_products[sku] for sku in unconfirmed})
+        elif not (page and page.products):
+            vanished = {sku: p for sku, p in old_products.items() if sku not in fresh}
+            if len(vanished) >= SUDDENLY_EMPTY_MIN_PRODUCTS:
+                problems.append(f"{category}：{len(vanished)} 項商品一次全部消失，可能是 Apple 網站異常，沿用上次資料")
+                kept.update(vanished)
+                continue
         if page is None:
             log(f"{category}: Apple 沒有這個分類的頁面（404），當作 0 項")
             continue
@@ -376,7 +387,7 @@ def compare(old: Products, new: Products) -> list[Change]:
     for sku in sorted(new.keys() - old.keys()):
         changes.append(Change("added", new[sku]))
     for sku in sorted(old.keys() & new.keys()):
-        before, after = int(old[sku]["price"]), int(new[sku]["price"])
+        before, after = old[sku]["price"], new[sku]["price"]
         if before != after:
             changes.append(Change("decreased" if after < before else "increased", new[sku], before))
     for sku in sorted(old.keys() - new.keys()):
@@ -386,7 +397,7 @@ def compare(old: Products, new: Products) -> list[Change]:
 
 def format_change(change: Change) -> str:
     product = change.product
-    price = int(product["price"])
+    price = product["price"]
     if change.kind == "removed":
         price_line = f"原價 NT${price:,}"
     elif change.kind in {"decreased", "increased"}:
@@ -475,6 +486,8 @@ def telegram_send(text: str, config: TelegramConfig, attempts: int = 3) -> None:
             request = Request(endpoint, data=body, headers={"Content-Type": "application/json"}, method="POST")
             with urlopen(request, timeout=30) as response:
                 result = json.loads(response.read().decode("utf-8"))
+            if not isinstance(result, dict):
+                raise ValueError("回應格式不符")
             if result.get("ok"):
                 return
             raise RuntimeError(f"Telegram 傳送失敗: {result.get('description', result)}")
@@ -486,7 +499,8 @@ def telegram_send(text: str, config: TelegramConfig, attempts: int = 3) -> None:
                 raise RuntimeError(error) from None
             if isinstance(retry_after, (int, float)) and retry_after > 0:
                 wait = min(float(retry_after), TELEGRAM_MAX_RETRY_SECONDS)
-        except (OSError, HTTPException) as exc:
+        # ValueError: the answer is not Telegram's JSON, e.g. an error page from a proxy
+        except (OSError, HTTPException, ValueError) as exc:
             error = f"Telegram 傳送失敗: {exc!r}"
         if attempt + 1 < attempts:
             time.sleep(wait)

@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 from apple_refurb_monitor import (
     BOOTSTRAP_MARKER,
     DEFAULT_CATEGORIES,
+    SUDDENLY_EMPTY_MIN_PRODUCTS,
     Change,
     PageNotFound,
     Settings,
@@ -100,6 +101,10 @@ class ParseTests(unittest.TestCase):
         page = parse_category_page(page_with([tile(), broken, "not a dict"]), "mac")
         self.assertEqual(set(page.products), {"FTESTTA/A"})
         self.assertEqual((page.skipped, page.skipped_skus), (2, ("BAD",)))
+
+    def test_infinite_price_skips_only_that_product(self):
+        page = parse_category_page(page_with([tile(), tile(sku="BAD", price="1e999")]), "mac")
+        self.assertEqual((set(page.products), page.skipped_skus), ({"FTESTTA/A"}, ("BAD",)))
 
     def test_every_tile_malformed_is_a_format_change(self):
         with self.assertRaises(ValueError):
@@ -246,6 +251,35 @@ class CollectTests(unittest.TestCase):
         )
         self.assertEqual(calls.count("airpods"), 3)
         self.assertEqual(set(result.products), {"FTESTTA/A"})
+
+    def test_large_category_suddenly_empty_keeps_its_products(self):
+        macs = {f"M{i}": product(f"M{i}") for i in range(SUDDENLY_EMPTY_MIN_PRODUCTS)}
+        previous = {**macs, "PAD": product("PAD", category="ipad")}
+        ipad = page_with([tile(sku="PAD", price="100")])
+        for empty in (None, page_with([])):
+            result, calls, _ = self.collect_with_pages({"mac": [empty], "ipad": [ipad]}, previous)
+            self.assertEqual(calls.count("mac"), 3)
+            self.assertEqual({sku: result.products[sku] for sku in macs}, macs)
+            self.assertEqual(result.products["PAD"]["price"], 100)  # other categories are still updated
+            self.assertEqual(len(result.problems), 1)
+            self.assertIn("mac：10 項商品一次全部消失", result.problems[0])
+
+    def test_small_category_that_becomes_empty_is_accepted(self):
+        previous = {f"M{i}": product(f"M{i}") for i in range(SUDDENLY_EMPTY_MIN_PRODUCTS - 1)}
+        result, _, _ = self.collect_with_pages(
+            {"mac": [page_with([])], "ipad": [page_with([tile(sku="PAD")])]}, previous
+        )
+        self.assertEqual(set(result.products), {"PAD"})
+        self.assertEqual(result.problems, ())
+
+    def test_large_category_moved_to_another_one_is_not_suddenly_empty(self):
+        skus = [f"M{i}" for i in range(SUDDENLY_EMPTY_MIN_PRODUCTS)]
+        previous = {sku: product(sku) for sku in skus}
+        result, calls, _ = self.collect_with_pages(
+            {"laptops": [page_with([tile(sku=sku) for sku in skus])], "mac": [None]}, previous
+        )
+        self.assertEqual({p["category"] for p in result.products.values()}, {"laptops"})
+        self.assertEqual((calls, result.problems), (["laptops", "mac"], ()))
 
     def test_product_missing_from_one_read_only_is_not_removed(self):
         previous = {"FTESTTA/A": product(), "AIR": product("AIR")}
@@ -491,6 +525,15 @@ class TelegramTests(unittest.TestCase):
             with self.assertRaises(RuntimeError) as raised:
                 telegram_send("hi", self.config)
         self.assertIn("nope", str(raised.exception))
+
+    def test_answer_that_is_not_telegram_json_is_retried(self):
+        html = MagicMock()
+        html.__enter__.return_value.read.return_value = b"<html>"
+        for odd in (html, response([])):
+            with patch("apple_refurb_monitor.urlopen", side_effect=[odd, response({"ok": True})]) as opener, \
+                 patch("apple_refurb_monitor.time.sleep"):
+                telegram_send("hi", self.config)
+            self.assertEqual(opener.call_count, 2)
 
     def test_client_error_shows_telegram_reason_without_retrying(self):
         error = http_error(400, b'{"ok":false,"description":"Bad Request: chat not found"}')
