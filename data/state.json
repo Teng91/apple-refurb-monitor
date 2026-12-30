@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-30T05:55:19.006022+00:00",
-  "product_count": 103,
+  "checked_at": "2026-12-30T06:55:07.360292+00:00",
+  "product_count": 101,
   "products": {
     "FC6K4TA/A": {
       "sku": "FC6K4TA/A",
@@ -548,13 +548,6 @@
       "url": "https://www.apple.com/tw/shop/product/g1k82ta/a/24-%E5%90%8B-imac-apple-m4-%E6%99%B6%E7%89%87-%E9%85%8D%E5%82%99-10-%E6%A0%B8%E5%BF%83-cpu-%E8%88%87-10-%E6%A0%B8%E5%BF%83-gpu-gigabit-%E4%B9%99%E5%A4%AA%E7%B6%B2%E8%B7%AF-%E5%A5%88%E7%B1%B3-%E7%B4%8B%E7%90%86-%E7%8E%BB%E7%92%83-%E6%A9%99%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
-    "G1L01TA/A": {
-      "sku": "G1L01TA/A",
-      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
-      "price": 45400,
-      "url": "https://www.apple.com/tw/shop/product/g1l01ta/a",
-      "category": "mac"
-    },
     "G1L22TA/A": {
       "sku": "G1L22TA/A",
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 銀色 (整修品)",
@@ -574,13 +567,6 @@
       "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 午夜色 (整修品)",
       "price": 39300,
       "url": "https://www.apple.com/tw/shop/product/g1l60ta/a",
-      "category": "mac"
-    },
-    "G1L61TA/A": {
-      "sku": "G1L61TA/A",
-      "title": "13 吋 MacBook Air Apple M5 晶片配備 10 核心 CPU 與 10 核心 GPU - 午夜色 (整修品)",
-      "price": 45400,
-      "url": "https://www.apple.com/tw/shop/product/g1l61ta/a",
       "category": "mac"
     },
     "G1MH6TA/A": {
