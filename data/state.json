@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-31T12:25:02.430530+00:00",
-  "product_count": 84,
+  "checked_at": "2026-12-31T13:25:02.143699+00:00",
+  "product_count": 83,
   "products": {
     "FC6K4TA/A": {
       "sku": "FC6K4TA/A",
@@ -574,13 +574,6 @@
       "title": "16 吋 MacBook Pro Apple M5 Max 晶片配備 18 核心 CPU 與 40 核心 GPU - 太空黑色 (整修品)",
       "price": 156300,
       "url": "https://www.apple.com/tw/shop/product/g1n2bta/a/16-%E5%90%8B-MacBook-Pro-Apple-M5-Max-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-18-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-40-%E6%A0%B8%E5%BF%83-GPU-%E5%A4%AA%E7%A9%BA%E9%BB%91%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
-      "category": "mac"
-    },
-    "G1N2ETA/A": {
-      "sku": "G1N2ETA/A",
-      "title": "16 吋 MacBook Pro Apple M5 Max 晶片配備 18 核心 CPU 與 40 核心 GPU - 太空黑色 (整修品)",
-      "price": 203900,
-      "url": "https://www.apple.com/tw/shop/product/g1n2eta/a/16-%E5%90%8B-MacBook-Pro-Apple-M5-Max-%E6%99%B6%E7%89%87%E9%85%8D%E5%82%99-18-%E6%A0%B8%E5%BF%83-CPU-%E8%88%87-40-%E6%A0%B8%E5%BF%83-GPU-%E5%A4%AA%E7%A9%BA%E9%BB%91%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81",
       "category": "mac"
     },
     "G1N2GTA/A": {
